@@ -137,3 +137,15 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 
 如页面或接口验证失败，恢复旧静态目录和旧 Nginx 配置，执行 `nginx -t` 成功后再 reload，
 并按原版本恢复后端。不要在验证失败时继续修改 DNS。
+
+## 8. Google Ads 转化追踪（V1.1）
+
+本版本只发布官网静态资源和更新生产站点 CSP，无后端数据库或计价接口改动。确认实际线上 Nginx 配置后合并模板变更，不直接覆盖其他站点。跟踪仅在 `https://www.yjhcai.cn/` 主机且用户主动允许广告衡量后启用。转换目标为“用户主动发送报价请求”；现有表单校验成功、接口返回 code=200 且存在正金额报价后触发，不是每次按钮点击，也不是成交。相同请求在页面内去重；Google Ads 统计方式另设为仅一次（每次广告互动）。
+
+- Google tag ID: `AW-18608144715`
+- Conversion Label: `_zPtCPrnwsMdEMuCh61F`（部署前与后台复制值核对）
+- [Google 官方 CSP 指南](https://developers.google.com/tag-platform/security/guides/csp#google_ads)：模板允许基本 Ads 域名及香港域名；若实际区域出现其他 Google 域名被拦截，先核实官方清单再补充，不放开所有域名，不加入 unsafe-eval 或 script unsafe-inline。
+- 本地执行 `node --test tests/google_ads_tracking.test.cjs`（Node.js 18+）。测试位于官网发布目录之外，不应同步至公网。
+- 保持广告暂停。部署前 `nginx -t`，部署后检查首页 `curl -I` 返回 CSP（包括重定向后的最终页面），确认未重复安装 Tag；浏览器先拒绝，验证报价正常且无 Google tag 请求；再允许并使用 [Tag Assistant](https://tagassistant.google.com/) 连接官网，成功报价应出现正确 conversion 事件，空报价/失败/重复相同提交不触发新事件。测试撤回同意与隐私链接。测试不会证明真实广告归因；真实点击归因需正式投放后确认。
+- 保留广告点击参数（如 gclid、gbraid、wbraid），不要在跳转中丢弃查询字符串；不自行上传客户资料。Google Tag 自动处理支持的点击参数。若实际域名变化，需修改 tracking.js 的主机白名单并重新验收。
+- 正式投放前确认结算、广告系列转化目标仅选本次有效报价操作，并核实隐私政策及广告衡量同意机制符合实际适用要求。不要为了测试点击自己的真实广告。

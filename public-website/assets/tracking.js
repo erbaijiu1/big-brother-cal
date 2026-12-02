@@ -1,0 +1,93 @@
+(() => {
+  'use strict'
+
+  const ADS_ID = 'AW-18608144715'
+  const CONVERSION = ADS_ID + '/_zPtCPrnwsMdEMuCh61F'
+  const STORAGE_KEY = 'logistics_ads_consent_v1'
+  // Local development never sends real ads traffic.
+  const production = window.location.protocol === 'https:' &&
+    window.location.hostname === 'www.yjhcai.cn'
+  const sent = new Set()
+  let consent = 'unset'
+  let initialized = false
+
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY)
+    if (saved === 'granted' || saved === 'denied') consent = saved
+  } catch (_) { /* storage unavailable: default to no tracking */ }
+
+  const panel = document.getElementById('ads-preferences')
+  const status = document.getElementById('ads-preferences-status')
+  const accept = document.getElementById('ads-consent-accept')
+  const reject = document.getElementById('ads-consent-reject')
+
+  function renderPreference() {
+    if (!panel || !status || !accept || !reject) return
+    panel.hidden = !production
+    status.textContent = consent === 'granted'
+      ? '已允许广告衡量。您可以随时拒绝。'
+      : consent === 'denied'
+        ? '已拒绝广告衡量，不影响在线报价。'
+        : '是否允许使用 Google Ads 代码衡量广告效果？拒绝不影响在线报价。'
+    accept.setAttribute('aria-pressed', String(consent === 'granted'))
+    reject.setAttribute('aria-pressed', String(consent === 'denied'))
+  }
+
+  function initialize() {
+    if (!production || consent !== 'granted' || initialized) return
+    window.dataLayer = window.dataLayer || []
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments) }
+    window.gtag('consent', 'default', {
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    })
+    window.gtag('js', new Date())
+    window.gtag('config', ADS_ID, { allow_ad_personalization_signals: false })
+    const script = document.createElement('script')
+    script.async = true
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID
+    script.onerror = () => { console.warn('Google Ads 代码加载失败，不影响报价') }
+    document.head.appendChild(script)
+    initialized = true
+  }
+
+  function choose(value) {
+    consent = value
+    try { window.localStorage.setItem(STORAGE_KEY, value) } catch (_) {}
+    renderPreference()
+    if (value === 'granted') {
+      initialize()
+    } else if (initialized) {
+      // Stop additional events immediately; reload without loading the tag.
+      try {
+        window.gtag('consent', 'update', {
+          ad_storage: 'denied', ad_user_data: 'denied',
+          ad_personalization: 'denied', analytics_storage: 'denied'
+        })
+      } finally {
+        window.location.reload()
+      }
+    }
+  }
+
+  function reportQuote(request, quotes) {
+    if (!production || consent !== 'granted' || !initialized) return false
+    if (!request || !Array.isArray(quotes) ||
+        !quotes.some(q => Number.isFinite(Number(q?.total_price)) && Number(q.total_price) > 0)) return false
+    // The caller validates the request and the API response first.
+    // Deduplicate identical requests in this page; Ads also counts once per ad interaction.
+    const key = JSON.stringify(request)
+    if (sent.has(key)) return false
+    window.gtag('event', 'conversion', { send_to: CONVERSION })
+    sent.add(key)
+    return true
+  }
+
+  window.logisticsAds = Object.freeze({ reportQuote })
+  accept?.addEventListener('click', () => choose('granted'))
+  reject?.addEventListener('click', () => choose('denied'))
+  renderPreference()
+  initialize()
+})()

@@ -304,6 +304,12 @@
       })
       if (payload.code !== 200 || !Array.isArray(payload.data)) throw new Error(payload.message || '报价数据格式不正确')
       renderResults(payload.data)
+      // Measurement is optional and must never interfere with quoting.
+      try {
+        window.logisticsAds?.reportQuote(data, payload.data)
+      } catch (trackingError) {
+        console.warn("广告衡量不可用", trackingError)
+      }
     } catch (error) {
       console.error('报价失败', error)
       setError('报价服务暂时不可用，请稍后重试或通过企业邮箱联系客服。')

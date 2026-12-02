@@ -1,0 +1,25 @@
+
+.ads-preferences {
+  margin: 12px auto;
+  padding: 12px 16px;
+  max-width: 1160px;
+  border: 1px solid #ccd9d3;
+  border-radius: 8px;
+  background: #f5f8f6;
+  color: #183a30;
+  font-size: 14px;
+}
+.ads-preferences[hidden] { display: none; }
+.ads-preferences p { margin: 0 0 8px; }
+.ads-preferences-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ads-preferences-actions button {
+  padding: 7px 12px;
+  border: 1px solid #52766a;
+  border-radius: 5px;
+  background: #fff;
+  color: #183a30;
+  cursor: pointer;
+  font: inherit;
+}
+.ads-preferences-actions button[aria-pressed="true"] { background: #e2ece7; font-weight: 600; }
+.ads-preferences-actions a { color: #174f40; text-decoration: underline; }
