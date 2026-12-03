@@ -153,5 +153,5 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 ## 9. 官网 AI 对话 V1.2
 
 依赖 logistics_ai_agent 的 feature/web-chat-v1.2 分支，先部署 AI 服务。保留现有报价后端和表单。
-在 AI 服务 env 设置 WEB_CHAT_ENABLED=true、WEB_CHAT_SERVICE_TOKEN=随机长密钥；线上 Nginx 私有文件 /etc/nginx/private/logistics-web-chat-token.conf 内容为 proxy_set_header X-Web-Service-Token "同一个密钥"; ，限制读取权限，不提交仓库。Nginx 宿主机 upstream 默认 127.0.0.1:8010，容器部署按实际网络改为 logistics-ai-agent:8000。不要公网开放 AI 服务端口。将新增限流 zone 放在 http 上下文，避免重复定义。先 nginx -t 再 reload。若 AI 未就绪，保留现有官网版本或仅发布静态页（AI 会提示失败，不影响表单）。
+在 AI 服务 env 设置 WEB_CHAT_ENABLED=true、WEB_CHAT_SERVICE_TOKEN=随机长密钥、WEB_CHAT_MAX_MESSAGES=40；线上 Nginx 私有文件 /etc/nginx/private/logistics-web-chat-token.conf 内容为 proxy_set_header X-Web-Service-Token "同一个密钥"; ，限制读取权限，不提交仓库。Nginx 宿主机 upstream 默认 127.0.0.1:8010，容器部署按实际网络改为 logistics-ai-agent:8000。不要公网开放 AI 服务端口。将新增限流 zone 放在 http 上下文，避免重复定义。先 nginx -t 再 reload。若 AI 未就绪，保留现有官网版本或仅发布静态页（AI 会提示失败，不影响表单）。
 测试：两浏览器独立会话、连续追问、刷新恢复、报价成功/无匹配、人工确认、AI 超时、限流、错误令牌、现有表单、Google Tag Assistant。AI 报价成功由后端持久化的 SUCCESS 正金额报价 ID 驱动；恢复历史不补报转化。官网仅开放两个 WEB POST 接口，不开放后台接口。关闭标签页或新对话不删除服务端历史。发布前确认模型供应商及隐私告知、日志保留和全局费用限额。广告继续暂停。

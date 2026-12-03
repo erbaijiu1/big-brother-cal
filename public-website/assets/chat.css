@@ -1,3 +1,4 @@
+#web-chat {scroll-margin-top:96px}
 .hero .web-chat {position:relative;z-index:1;background:#fff;color:#163a30;border:1px solid #c7d8ce;border-radius:16px;padding:20px;min-width:0;box-shadow:0 12px 32px #102c261a}
 .hero .web-route-secondary {display:none}
 .web-chat h2 {margin:0 0 8px;font-size:1.35rem}
@@ -13,3 +14,7 @@
 .web-chat-reset {border:0;background:transparent;color:#175c42;cursor:pointer;text-decoration:underline;padding:8px}
 .web-chat button:disabled {opacity:.55;cursor:not-allowed}
 .web-chat #web-chat-status {font-size:.875rem;color:#405d53;min-height:1em}
+
+@media (max-width:720px) {
+  #web-chat {scroll-margin-top:82px}
+}
