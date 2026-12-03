@@ -85,7 +85,17 @@
     return true
   }
 
-  window.logisticsAds = Object.freeze({ reportQuote })
+  function reportWebQuote(quoteId) {
+    if (!production || consent !== 'granted' || !initialized ||
+        typeof quoteId !== 'string' || !/^\d+$/.test(quoteId)) return false
+    const key = 'web-quote:' + quoteId
+    if (sent.has(key)) return false
+    window.gtag('event', 'conversion', { send_to: CONVERSION })
+    sent.add(key)
+    return true
+  }
+
+  window.logisticsAds = Object.freeze({ reportQuote, reportWebQuote })
   accept?.addEventListener('click', () => choose('granted'))
   reject?.addEventListener('click', () => choose('denied'))
   renderPreference()

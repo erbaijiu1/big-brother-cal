@@ -1,0 +1,15 @@
+.hero .web-chat {position:relative;z-index:1;background:#fff;color:#163a30;border:1px solid #c7d8ce;border-radius:16px;padding:20px;min-width:0;box-shadow:0 12px 32px #102c261a}
+.hero .web-route-secondary {display:none}
+.web-chat h2 {margin:0 0 8px;font-size:1.35rem}
+.web-chat-intro,.web-chat-note,.web-chat-privacy {font-size:.875rem;line-height:1.6;color:#405d53}
+.web-chat-messages {max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.web-chat-message {padding:10px 12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f2}
+.web-chat-message.user {align-self:flex-end;background:#dcece1;max-width:90%}
+.web-chat-message.assistant {align-self:flex-start;max-width:95%}
+.web-chat form {display:grid;gap:8px}
+.web-chat textarea {width:100%;box-sizing:border-box;border:1px solid #729384;border-radius:8px;padding:10px;font:inherit;resize:vertical;color:#163a30;background:white}
+.web-chat label {font-size:.875rem}
+.web-chat a {color:#175c42;text-decoration:underline}
+.web-chat-reset {border:0;background:transparent;color:#175c42;cursor:pointer;text-decoration:underline;padding:8px}
+.web-chat button:disabled {opacity:.55;cursor:not-allowed}
+.web-chat #web-chat-status {font-size:.875rem;color:#405d53;min-height:1em}

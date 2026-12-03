@@ -149,3 +149,9 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 - 保持广告暂停。部署前 `nginx -t`，部署后检查首页 `curl -I` 返回 CSP（包括重定向后的最终页面），确认未重复安装 Tag；浏览器先拒绝，验证报价正常且无 Google tag 请求；再允许并使用 [Tag Assistant](https://tagassistant.google.com/) 连接官网，成功报价应出现正确 conversion 事件，空报价/失败/重复相同提交不触发新事件。测试撤回同意与隐私链接。测试不会证明真实广告归因；真实点击归因需正式投放后确认。
 - 保留广告点击参数（如 gclid、gbraid、wbraid），不要在跳转中丢弃查询字符串；不自行上传客户资料。Google Tag 自动处理支持的点击参数。若实际域名变化，需修改 tracking.js 的主机白名单并重新验收。
 - 正式投放前确认结算、广告系列转化目标仅选本次有效报价操作，并核实隐私政策及广告衡量同意机制符合实际适用要求。不要为了测试点击自己的真实广告。
+
+## 9. 官网 AI 对话 V1.2
+
+依赖 logistics_ai_agent 的 feature/web-chat-v1.2 分支，先部署 AI 服务。保留现有报价后端和表单。
+在 AI 服务 env 设置 WEB_CHAT_ENABLED=true、WEB_CHAT_SERVICE_TOKEN=随机长密钥；线上 Nginx 私有文件 /etc/nginx/private/logistics-web-chat-token.conf 内容为 proxy_set_header X-Web-Service-Token "同一个密钥"; ，限制读取权限，不提交仓库。Nginx 宿主机 upstream 默认 127.0.0.1:8010，容器部署按实际网络改为 logistics-ai-agent:8000。不要公网开放 AI 服务端口。将新增限流 zone 放在 http 上下文，避免重复定义。先 nginx -t 再 reload。若 AI 未就绪，保留现有官网版本或仅发布静态页（AI 会提示失败，不影响表单）。
+测试：两浏览器独立会话、连续追问、刷新恢复、报价成功/无匹配、人工确认、AI 超时、限流、错误令牌、现有表单、Google Tag Assistant。AI 报价成功由后端持久化的 SUCCESS 正金额报价 ID 驱动；恢复历史不补报转化。官网仅开放两个 WEB POST 接口，不开放后台接口。关闭标签页或新对话不删除服务端历史。发布前确认模型供应商及隐私告知、日志保留和全局费用限额。广告继续暂停。

@@ -3,6 +3,14 @@
 # 主站：https://www.yjhcai.cn/
 # 使用前确认 upstream、证书路径和静态目录。
 
+# Place this file in the nginx http context. Rate limits cover public chat only.
+limit_req_zone $binary_remote_addr zone=logistics_web_send:10m rate=6r/m;
+limit_req_zone $binary_remote_addr zone=logistics_web_poll:10m rate=60r/m;
+upstream yjhcai_ai_backend {
+    server 127.0.0.1:8010;
+    keepalive 8;
+}
+
 upstream yjhcai_cal_price_backend {
     # Nginx 在宿主机、后端端口映射到宿主机时使用：
     server 127.0.0.1:8088;
@@ -104,6 +112,31 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
     }
+
+    # Deploy the secret include before enabling these two locations.
+    location = /logistics_ai_agent/api/web-chat/message {
+        limit_except POST { deny all; }
+        limit_req zone=logistics_web_send burst=3 nodelay;
+        limit_req_status 429;
+        client_max_body_size 8k;
+        proxy_pass http://yjhcai_ai_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        include /etc/nginx/private/logistics-web-chat-token.conf;
+        proxy_read_timeout 20s;
+    }
+    location = /logistics_ai_agent/api/web-chat/history {
+        limit_except POST { deny all; }
+        limit_req zone=logistics_web_poll burst=10 nodelay;
+        limit_req_status 429;
+        client_max_body_size 2k;
+        proxy_pass http://yjhcai_ai_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        include /etc/nginx/private/logistics-web-chat-token.conf;
+        proxy_read_timeout 20s;
+    }
+    location /logistics_ai_agent/ { return 404; }
 
     # 官网不暴露登录、计费管理等后台接口。
     location /cal_price/ {
