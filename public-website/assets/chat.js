@@ -133,7 +133,7 @@
     retry = null
     manual = false
     seenQuotes.clear()
-    try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE) } catch (_) {}
+    try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
     customerNo = null
     window.logisticsHandoff.renderQuotes(quotePanel, [], null)
     const floating = document.getElementById('wa-contact-float')

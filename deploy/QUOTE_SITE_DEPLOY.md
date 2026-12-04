@@ -164,3 +164,5 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 - 匿名 AI 会话在浏览器 localStorage 保留30天（闲置到期），新对话清除本地凭证，不删除服务器记录；不同浏览器不能恢复。
 - Google Ads 旧成功报价事件保持。新增 consent-gated ai_chat_start、whatsapp_click；要在 Ads 中创建独立次要转化动作，并把对应 label 填入 tracking.js 的 WHATSAPP_CONVERSION_LABEL 后才会发送该 Ads conversion。禁止用旧报价 label 冒充点击。未确认实际消息/发货前不算成交。
 - 验收：AI 和自助报价正确、预填客户/报价编号和方案、拒绝跟踪不影响功能、不同会话数据隔离、实际收到消息后才在内部关联客户。后端部署及内部 staff token 见 logistics_ai_agent/docs/web-chat-v1.3.md。
+
+本地测试 public-website/nginx.local.conf 同步了 self-quote 路由。内部客服工作台路径 /logistics_ai_agent/api/web-handoff-staff/console，仅通过内部网络访问；需独立 WEB_HANDOFF_STAFF_TOKEN。实际线上已有 Nginx 路由必须手工更新并 nginx -t 验证。

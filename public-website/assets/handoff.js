@@ -47,12 +47,28 @@
     details.textContent = messageFor(quote, option).split('\n').slice(1, -1).join(' · ')
     const notice = document.createElement('small')
     notice.textContent = quote.expired ? '歷史報價已過期，請客服重新核價。' : '參考報價，最終以實際入倉及派送確認為準。'
-    card.append(heading, details, notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote'))
+    card.append(heading, details)
+    for (const fee of option.fee_details || []) {
+      const row = document.createElement('small')
+      row.textContent = fee.name + '：' + (quote.currency || 'CNY') + ' ' + fee.amount
+      card.append(row)
+    }
+    for (const assumption of option.assumptions || []) {
+      const row = document.createElement('small')
+      row.textContent = assumption
+      card.append(row)
+    }
+    card.append(notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote'))
     return card
   }
   function renderQuotes(parent, quotes, customerNo) {
     parent.replaceChildren()
-    for (const quote of quotes || []) {
+    for (const [index, quote] of (quotes || []).entries()) {
+      if (index > 0) {
+        const label = document.createElement('small')
+        label.textContent = '歷史報價 · ' + (quote.quote_no || '')
+        parent.append(label)
+      }
       for (const option of quote.options || []) {
         if (Number.isFinite(Number(option.total_price)) && Number(option.total_price) > 0) parent.append(quoteCard(quote, option))
       }

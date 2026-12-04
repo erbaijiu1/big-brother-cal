@@ -293,7 +293,7 @@
       }
     } catch (error) {
       console.error('报价失败', error)
-      setError('报价服务暂时不可用，请稍后重试或通过企业邮箱联系客服。')
+      setError('报价服务暂时不可用，请稍后重试或通过 WhatsApp 联系客服。')
     } finally {
       elements.submit.disabled = false
       elements.submit.querySelector('span').textContent = previousLabel
