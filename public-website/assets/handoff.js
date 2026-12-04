@@ -1,0 +1,63 @@
+(() => {
+  'use strict'
+  const phone = '8614739720184' // Existing website business contact.
+  const cta = 'WhatsApp 確認寄件'
+  const has = value => value !== null && value !== undefined && value !== ''
+  const flag = value => value === true || value === '1' || value === 1
+  function messageFor(quote, option) {
+    const lines = ['你好，我想確認以下寄件報價：']
+    if (quote.customer_no) lines.push('客戶編號：' + quote.customer_no)
+    if (quote.quote_no) lines.push('報價編號：' + quote.quote_no)
+    if (option.option_no) lines.push('方案：' + option.option_no)
+    if (quote.goods) lines.push('貨物：' + quote.goods)
+    if (Number(quote.weight) > 0) lines.push('重量：' + quote.weight + ' kg')
+    if (Number(quote.volume) > 0) lines.push('體積：' + quote.volume + ' m³')
+    if (Number(quote.quantity) > 0) lines.push('件數：' + quote.quantity)
+    if (quote.district || quote.sub_district) lines.push('派送：' + [quote.district, quote.sub_district].filter(Boolean).join(' / '))
+    if (has(quote.need_go_upstairs)) {
+      lines.push('上樓：' + (flag(quote.need_go_upstairs) ? (has(quote.has_elevator) ? (flag(quote.has_elevator) ? '有電梯' : '無電梯') : '待確認') : '地面交收'))
+    }
+    if (option.transport_method) lines.push('運輸：' + option.transport_method)
+    if (Number(option.total_price) > 0) lines.push('參考運費：' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2))
+    if (quote.expired) lines.push('此報價已過期，請重新核價。')
+    lines.push('請問下一步如何安排寄件？')
+    return lines.join('\n')
+  }
+  function link(text, label, kind = 'contact') {
+    const node = document.createElement('a')
+    node.className = 'wa-handoff'
+    node.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
+    node.target = '_blank'
+    node.rel = 'noopener noreferrer'
+    node.textContent = label
+    node.addEventListener('click', () => {
+      try { window.logisticsAds?.reportWhatsAppClick(kind) } catch (_) {}
+    })
+    return node
+  }
+  function contact(customerNo, label = 'WhatsApp 聯絡客服') {
+    return link('你好，我想查詢內地至香港物流。' + (customerNo ? '\n客戶編號：' + customerNo : ''), label)
+  }
+  function quoteCard(quote, option) {
+    const card = document.createElement('article')
+    card.className = 'wa-quote-card'
+    const heading = document.createElement('strong')
+    heading.textContent = (option.transport_method || '參考報價') + ' · ' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2)
+    const details = document.createElement('p')
+    details.textContent = messageFor(quote, option).split('\n').slice(1, -1).join(' · ')
+    const notice = document.createElement('small')
+    notice.textContent = quote.expired ? '歷史報價已過期，請客服重新核價。' : '參考報價，最終以實際入倉及派送確認為準。'
+    card.append(heading, details, notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote'))
+    return card
+  }
+  function renderQuotes(parent, quotes, customerNo) {
+    parent.replaceChildren()
+    for (const quote of quotes || []) {
+      for (const option of quote.options || []) {
+        if (Number.isFinite(Number(option.total_price)) && Number(option.total_price) > 0) parent.append(quoteCard(quote, option))
+      }
+    }
+    if (!parent.childElementCount) parent.append(contact(customerNo))
+  }
+  window.logisticsHandoff = Object.freeze({messageFor, link, contact, quoteCard, renderQuotes})
+})()

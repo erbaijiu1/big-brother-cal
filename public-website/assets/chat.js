@@ -9,6 +9,12 @@
   const messages = document.getElementById('web-chat-messages')
   const status = document.getElementById('web-chat-status')
   const STORAGE = 'logistics_web_chat_v1'
+  const SESSION_TTL = 30 * 24 * 60 * 60 * 1000
+  const quotePanel = document.createElement('div')
+  quotePanel.id = 'web-chat-quotes'
+  messages.after(quotePanel)
+  let customerNo = null
+  window.logisticsHandoff.renderQuotes(quotePanel, [], null)
   const API = '/logistics_ai_agent/api/web-chat/'
   let token = null, busy = false, generation = 0, retry = null
   let seenQuotes = new Set()
@@ -19,7 +25,7 @@
     return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
   }
   function save() {
-    try { sessionStorage.setItem(STORAGE, JSON.stringify({token, seenQuotes: [...seenQuotes]})) } catch (_) {}
+    try { localStorage.setItem(STORAGE, JSON.stringify({token, seenQuotes: [...seenQuotes], expiresAt: Date.now() + SESSION_TTL})) } catch (_) {}
   }
   function setBusy(value) {
     busy = value
@@ -55,6 +61,10 @@
     const data = await request('history', {session_token: token})
     if (activeGeneration !== generation) return null
     render(data.messages || [])
+    customerNo = data.customer_no || null
+    window.logisticsHandoff.renderQuotes(quotePanel, data.quotes || [], customerNo)
+    const floating = document.getElementById('wa-contact-float')
+    if (floating && customerNo) floating.href = window.logisticsHandoff.contact(customerNo).href
     for (const id of data.quote_ids || []) {
       if (!seenQuotes.has(id)) {
         // Initial history restoration never backfills conversions.
@@ -102,6 +112,7 @@
     if (!content || !consent.checked || busy || manual) return
     token ||= randomToken()
     save()
+    try { window.logisticsAds?.reportChatStart() } catch (_) {}
     const current = generation
     const requestId = retry?.content === content ? retry.id : crypto.randomUUID()
     retry = {content, id: requestId}
@@ -122,7 +133,11 @@
     retry = null
     manual = false
     seenQuotes.clear()
-    try { sessionStorage.removeItem(STORAGE) } catch (_) {}
+    try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE) } catch (_) {}
+    customerNo = null
+    window.logisticsHandoff.renderQuotes(quotePanel, [], null)
+    const floating = document.getElementById('wa-contact-float')
+    if (floating) floating.href = window.logisticsHandoff.contact(null).href
     render([])
     status.textContent = ''
     input.value = ''
@@ -130,14 +145,20 @@
     setBusy(false)
   })
   try {
-    const stored = JSON.parse(sessionStorage.getItem(STORAGE) || 'null')
-    if (stored && /^[a-f0-9]{64}$/.test(stored.token)) {
+    const old = sessionStorage.getItem(STORAGE)
+    const stored = JSON.parse(localStorage.getItem(STORAGE) || old || 'null')
+    if (stored && /^[a-f0-9]{64}$/.test(stored.token) && (stored.expiresAt > Date.now() || (!stored.expiresAt && old))) {
       token = stored.token
       seenQuotes = new Set(stored.seenQuotes || [])
       consent.checked = true
+      save()
+      sessionStorage.removeItem(STORAGE)
       setBusy(true)
       poll(generation, false).catch(() => {status.textContent = '暫時無法恢復對話。'})
         .finally(() => setBusy(false))
+    } else {
+      localStorage.removeItem(STORAGE)
+      sessionStorage.removeItem(STORAGE)
     }
   } catch (_) {}
 })()

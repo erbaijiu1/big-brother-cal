@@ -136,6 +136,17 @@ server {
         include /etc/nginx/private/logistics-web-chat-token.conf;
         proxy_read_timeout 20s;
     }
+    location = /logistics_ai_agent/api/web-chat/self-quote {
+        limit_except POST { deny all; }
+        limit_req zone=logistics_web_send burst=3 nodelay;
+        limit_req_status 429;
+        client_max_body_size 8k;
+        proxy_pass http://yjhcai_ai_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        include /etc/nginx/private/logistics-web-chat-token.conf;
+        proxy_read_timeout 60s;
+    }
     location /logistics_ai_agent/ { return 404; }
 
     # 官网不暴露登录、计费管理等后台接口。

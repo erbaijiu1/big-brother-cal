@@ -223,63 +223,38 @@
     return ''
   }
 
-  function addTextRow(parent, label, value) {
-    const row = document.createElement('div')
-    row.className = 'fee-row'
-    const name = document.createElement('span')
-    const amount = document.createElement('strong')
-    name.textContent = label
-    amount.textContent = value
-    row.append(name, amount)
-    parent.append(row)
+  function formLabels() {
+    return {
+      goods: elements.category.selectedOptions[0]?.textContent || '',
+      district: elements.district.selectedOptions[0]?.textContent || '',
+      sub_district: elements.subDistrict.value ? elements.subDistrict.selectedOptions[0]?.textContent || '' : ''
+    }
   }
 
-  function renderResults(quotes) {
-    elements.resultList.replaceChildren()
+  function selfQuoteToken() {
+    // Reuse an explicitly consented AI session if present, otherwise keep the form visitor separate.
+    try {
+      const chat = JSON.parse(localStorage.getItem('logistics_web_chat_v1') || 'null')
+      if (chat?.expiresAt > Date.now() && /^[a-f0-9]{64}$/.test(chat.token)) return chat.token
+      const old = sessionStorage.getItem('logistics_self_quote_v1')
+      if (/^[a-f0-9]{64}$/.test(old || '')) return old
+    } catch (_) {}
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
+    try { sessionStorage.setItem('logistics_self_quote_v1', token) } catch (_) {}
+    return token
+  }
 
-    if (!quotes.length) {
-      const empty = document.createElement('div')
-      empty.className = 'result-empty'
-      empty.textContent = '当前资料未匹配到可用报价方案，请联系企业客服进一步确认。'
-      elements.resultList.append(empty)
-    }
-
-    quotes.slice(0, 3).forEach((quote, index) => {
-      const card = document.createElement('article')
-      card.className = 'result-card'
-
-      const head = document.createElement('div')
-      head.className = 'result-card-head'
-      const label = document.createElement('div')
-      const plan = document.createElement('small')
-      const channel = document.createElement('strong')
-      const price = document.createElement('span')
-      plan.textContent = index === 0 ? '优先参考方案' : `参考方案 ${index + 1}`
-      channel.textContent = [quote.channel, quote.transport_method].filter(Boolean).join(' · ')
-      price.className = 'result-price'
-      price.textContent = `${Number(quote.total_price || 0).toFixed(2)} 元`
-      label.append(plan, channel)
-      head.append(label, price)
-      card.append(head)
-
-      const fees = document.createElement('div')
-      fees.className = 'fee-list'
-      ;(quote.fee_details || []).forEach((fee) => {
-        addTextRow(fees, fee.cn_name || fee.name || '费用', `${fee.amount ?? '--'} 元`)
+  async function recordedQuote(data) {
+    const extra = data.extra_fee_data
+    return requestJson('/logistics_ai_agent/api/web-chat/self-quote', {
+      method: 'POST', body: JSON.stringify({
+        session_token: selfQuoteToken(), category_id: data.category_id, weight: data.weight,
+        volume: data.volume, quantity: data.quantity, district: extra.district,
+        sub_district: extra.sub_district, need_go_upstairs: extra.need_go_upstairs === '1',
+        has_elevator: extra.has_elevator === '1', need_stairs: extra.need_stairs === '1',
+        is_remote: extra.is_remote, length: extra.length, width: extra.width, height: extra.height
       })
-      if (fees.childElementCount) card.append(fees)
-
-      if (quote.remark) {
-        const remark = document.createElement('p')
-        remark.className = 'result-remark'
-        remark.textContent = `说明：${quote.remark}`
-        card.append(remark)
-      }
-      elements.resultList.append(card)
     })
-
-    elements.results.hidden = false
-    elements.results.scrollTop = 0
   }
 
   form.addEventListener('submit', async (event) => {
@@ -287,6 +262,7 @@
     setError()
 
     const data = buildRequest()
+    const labels = formLabels()
     const validationMessage = validateRequest(data)
     if (validationMessage) {
       setError(validationMessage)
@@ -298,15 +274,20 @@
     elements.submit.querySelector('span').textContent = '正在计算…'
 
     try {
-      const payload = await requestJson('/cal_price/pricing_rule/min_pricing', {
-        method: 'POST',
-        body: JSON.stringify(data)
-      })
-      if (payload.code !== 200 || !Array.isArray(payload.data)) throw new Error(payload.message || '报价数据格式不正确')
-      renderResults(payload.data)
-      // Measurement is optional and must never interfere with quoting.
+      const payload = await recordedQuote(data)
+      if (!Array.isArray(payload.quotes)) throw new Error('报价数据格式不正确')
+      const quotes = payload.quotes.map(quote => ({...quote, ...labels}))
+      window.logisticsHandoff.renderQuotes(elements.resultList, quotes, quotes[0]?.customer_no)
+      elements.results.hidden = false
+      elements.results.scrollTop = 0
+      if (!quotes.length) {
+        const empty = document.createElement('p')
+        empty.textContent = '暫未匹配到可用報價，請聯絡客服確認。'
+        elements.resultList.prepend(empty)
+      }
+      // Track only successfully persisted real quotes.
       try {
-        window.logisticsAds?.reportQuote(data, payload.data)
+        window.logisticsAds?.reportQuote(data, quotes.flatMap(q => q.options || []))
       } catch (trackingError) {
         console.warn("广告衡量不可用", trackingError)
       }
@@ -323,5 +304,9 @@
     elements.results.hidden = true
   })
 
+  const floating = document.getElementById('wa-contact-float')
+  floating?.addEventListener('click', () => {
+    try { window.logisticsAds?.reportWhatsAppClick('contact') } catch (_) {}
+  })
   initializeQuote()
 })()

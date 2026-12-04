@@ -155,3 +155,12 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 依赖 logistics_ai_agent 的 feature/web-chat-v1.2 分支，先部署 AI 服务。保留现有报价后端和表单。
 在 AI 服务 env 设置 WEB_CHAT_ENABLED=true、WEB_CHAT_SERVICE_TOKEN=随机长密钥、WEB_CHAT_MAX_MESSAGES=40；线上 Nginx 私有文件 /etc/nginx/private/logistics-web-chat-token.conf 内容为 proxy_set_header X-Web-Service-Token "同一个密钥"; ，限制读取权限，不提交仓库。Nginx 宿主机 upstream 默认 127.0.0.1:8010，容器部署按实际网络改为 logistics-ai-agent:8000。不要公网开放 AI 服务端口。将新增限流 zone 放在 http 上下文，避免重复定义。先 nginx -t 再 reload。若 AI 未就绪，保留现有官网版本或仅发布静态页（AI 会提示失败，不影响表单）。
 测试：两浏览器独立会话、连续追问、刷新恢复、报价成功/无匹配、人工确认、AI 超时、限流、错误令牌、现有表单、Google Tag Assistant。AI 报价成功由后端持久化的 SUCCESS 正金额报价 ID 驱动；恢复历史不补报转化。官网仅开放两个 WEB POST 接口，不开放后台接口。关闭标签页或新对话不删除服务端历史。发布前确认模型供应商及隐私告知、日志保留和全局费用限额。广告继续暂停。
+
+
+## V1.3 WhatsApp 人工承接
+先更新 AI 后端到 feature/web-chat-v1.2 的 V1.3 提交，再同步官网静态资源。实际生产 Nginx 保持现有 upstream、证书及 Docker 网络，仅新增模板中的 self-quote 精确 POST location；不要整体覆盖生产配置。旧 /message、/history 继续使用现有网关 token。公开站禁止代理 web-handoff-staff。
+- 官网使用既有 WhatsApp 商务号码 8614739720184；请实机核实号码、手机/桌面跳转、预填信息与发送。跳转不代表发送成功。
+- AI 报价历史含结构化报价编号及方案；自助报价改由 AI 后端调用真实计价服务保存快照。拒收/无报价时仅提供人工联系入口，不回退绕过行业规则。
+- 匿名 AI 会话在浏览器 localStorage 保留30天（闲置到期），新对话清除本地凭证，不删除服务器记录；不同浏览器不能恢复。
+- Google Ads 旧成功报价事件保持。新增 consent-gated ai_chat_start、whatsapp_click；要在 Ads 中创建独立次要转化动作，并把对应 label 填入 tracking.js 的 WHATSAPP_CONVERSION_LABEL 后才会发送该 Ads conversion。禁止用旧报价 label 冒充点击。未确认实际消息/发货前不算成交。
+- 验收：AI 和自助报价正确、预填客户/报价编号和方案、拒绝跟踪不影响功能、不同会话数据隔离、实际收到消息后才在内部关联客户。后端部署及内部 staff token 见 logistics_ai_agent/docs/web-chat-v1.3.md。

@@ -95,7 +95,25 @@
     return true
   }
 
-  window.logisticsAds = Object.freeze({ reportQuote, reportWebQuote })
+  // These are intent events, not a confirmed message or sale.
+  // Set a new Ads secondary conversion label only after creating it in the Ads account.
+  const WHATSAPP_CONVERSION_LABEL = ''
+  function reportWhatsAppClick(kind) {
+    if (!production || consent !== 'granted' || !initialized) return false
+    window.gtag('event', 'whatsapp_click', { handoff_type: kind === 'quote' ? 'quote' : 'contact' })
+    if (WHATSAPP_CONVERSION_LABEL && !sent.has('wa-click')) {
+      window.gtag('event', 'conversion', { send_to: ADS_ID + '/' + WHATSAPP_CONVERSION_LABEL })
+      sent.add('wa-click')
+    }
+    return true
+  }
+  function reportChatStart() {
+    if (!production || consent !== 'granted' || !initialized || sent.has('chat-start')) return false
+    window.gtag('event', 'ai_chat_start')
+    sent.add('chat-start')
+    return true
+  }
+  window.logisticsAds = Object.freeze({ reportQuote, reportWebQuote, reportWhatsAppClick, reportChatStart })
   accept?.addEventListener('click', () => choose('granted'))
   reject?.addEventListener('click', () => choose('denied'))
   renderPreference()

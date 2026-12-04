@@ -18,3 +18,13 @@
 @media (max-width:720px) {
   #web-chat {scroll-margin-top:82px}
 }
+
+/* V1.3: shared quote and WhatsApp handoff cards */
+.wa-quote-card{border:1px solid #d5e3dc;border-radius:12px;background:#fff;color:#183a30;padding:12px;display:grid;gap:8px;margin:8px 0;overflow-wrap:anywhere}
+.wa-quote-card p{font-size:13px;margin:0;line-height:1.6}
+.wa-quote-card small{color:#53695e;line-height:1.5}
+.wa-handoff{display:inline-flex;justify-content:center;align-items:center;background:#087c4f;color:#fff!important;padding:10px 16px;border-radius:9px;font-weight:650;text-decoration:none;line-height:1.4;min-height:42px;box-sizing:border-box}
+.wa-handoff:hover,.wa-handoff:focus-visible{background:#065e3d;text-decoration:underline}
+#web-chat-quotes{max-height:340px;overflow:auto}
+.wa-floating{position:fixed;right:16px;bottom:18px;z-index:30;box-shadow:0 3px 15px #0003}
+@media(max-width:600px){.wa-floating{position:static;box-shadow:none;margin:10px 0}}
