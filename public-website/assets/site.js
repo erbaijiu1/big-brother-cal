@@ -52,6 +52,7 @@
     categoryReady: false,
     districtReady: false
   }
+  let selfQuoteRetry = null
 
   function numberValue(input, fallback = 0) {
     const value = Number(input.value)
@@ -244,11 +245,12 @@
     return token
   }
 
-  async function recordedQuote(data) {
+  async function recordedQuote(data, requestId) {
     const extra = data.extra_fee_data
     return requestJson('/logistics_ai_agent/api/web-chat/self-quote', {
       method: 'POST', body: JSON.stringify({
-        session_token: selfQuoteToken(), category_id: data.category_id, weight: data.weight,
+        session_token: selfQuoteToken(), request_id: requestId,
+        category_id: data.category_id, weight: data.weight,
         volume: data.volume, quantity: data.quantity, district: extra.district,
         sub_district: extra.sub_district, need_go_upstairs: extra.need_go_upstairs === '1',
         has_elevator: extra.has_elevator === '1', need_stairs: extra.need_stairs === '1',
@@ -274,8 +276,13 @@
     elements.submit.querySelector('span').textContent = '正在计算…'
 
     try {
-      const payload = await recordedQuote(data)
+      const requestKey = JSON.stringify(data)
+      if (selfQuoteRetry?.requestKey !== requestKey) {
+        selfQuoteRetry = { requestKey, requestId: crypto.randomUUID() }
+      }
+      const payload = await recordedQuote(data, selfQuoteRetry.requestId)
       if (!Array.isArray(payload.quotes)) throw new Error('报价数据格式不正确')
+      selfQuoteRetry = null
       const quotes = payload.quotes.map(quote => ({...quote, ...labels}))
       window.logisticsHandoff.renderQuotes(elements.resultList, quotes, quotes[0]?.customer_no)
       elements.results.hidden = false

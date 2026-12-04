@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const path = require('node:path')
 const code = fs.readFileSync(path.join(__dirname, '../public-website/assets/handoff.js'), 'utf8')
+const siteCode = fs.readFileSync(path.join(__dirname, '../public-website/assets/site.js'), 'utf8')
 
 function setup() {
   const clicks = []
@@ -38,4 +39,22 @@ test('expired quote is explicitly flagged; anonymous contact has no fake ID', ()
   const {handoff} = setup()
   assert.match(handoff.messageFor({expired:true},{total_price:1}),/重新核價/)
   assert.doesNotMatch(decodeURIComponent(handoff.contact(null).href),/客戶編號/)
+})
+
+test('renderQuotes displays only the cheapest positive option per quote', () => {
+  const {handoff} = setup()
+  const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)}, get childElementCount() {return this.children.length}}
+  handoff.renderQuotes(parent, [{quote_no:'QUO-1', currency:'CNY', options:[
+    {option_no:1, transport_method:'陆运', total_price:356},
+    {option_no:2, transport_method:'陆运', total_price:371.2},
+    {option_no:3, transport_method:'海运', total_price:400}
+  ]}], 'HC001')
+  assert.equal(parent.children.length, 1)
+  assert.match(parent.children[0].children[0].textContent, /356\.00/)
+})
+
+test('self-service quote reuses one request id after a failed attempt', () => {
+  assert.match(siteCode, /selfQuoteRetry\?\.requestKey !== requestKey/)
+  assert.match(siteCode, /request_id: requestId/)
+  assert.match(siteCode, /selfQuoteRetry = null/)
 })

@@ -158,6 +158,7 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 
 
 ## V1.3 WhatsApp 人工承接
+部署按宿主 `local_dev_env/readme.txt` 核对 Compose include、web 网络及 Nginx 加载位置。在已有生产库确认表齐全后设置 `AUTO_CREATE_TABLES=false`。先执行 `docker compose config --quiet`，再定向更新 AI 服务。内部客服入口和令牌配置见 AI 仓库 `docs/web-chat-v1.3.md`。保留旧官网静态目录及站点配置，便于成套回滚。
 先更新 AI 后端到 feature/web-chat-v1.2 的 V1.3 提交，再同步官网静态资源。实际生产 Nginx 保持现有 upstream、证书及 Docker 网络，仅新增模板中的 self-quote 精确 POST location；不要整体覆盖生产配置。旧 /message、/history 继续使用现有网关 token。公开站禁止代理 web-handoff-staff。
 - 官网使用既有 WhatsApp 商务号码 8614739720184；请实机核实号码、手机/桌面跳转、预填信息与发送。跳转不代表发送成功。
 - AI 报价历史含结构化报价编号及方案；自助报价改由 AI 后端调用真实计价服务保存快照。拒收/无报价时仅提供人工联系入口，不回退绕过行业规则。

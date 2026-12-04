@@ -69,9 +69,10 @@
         label.textContent = '歷史報價 · ' + (quote.quote_no || '')
         parent.append(label)
       }
-      for (const option of quote.options || []) {
-        if (Number.isFinite(Number(option.total_price)) && Number(option.total_price) > 0) parent.append(quoteCard(quote, option))
-      }
+      const cheapest = (quote.options || [])
+        .filter(option => Number.isFinite(Number(option.total_price)) && Number(option.total_price) > 0)
+        .reduce((best, option) => !best || Number(option.total_price) < Number(best.total_price) ? option : best, null)
+      if (cheapest) parent.append(quoteCard(quote, cheapest))
     }
     if (!parent.childElementCount) parent.append(contact(customerNo))
   }

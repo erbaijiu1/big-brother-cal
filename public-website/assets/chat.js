@@ -16,7 +16,9 @@
   let customerNo = null
   window.logisticsHandoff.renderQuotes(quotePanel, [], null)
   const API = '/logistics_ai_agent/api/web-chat/'
-  let token = null, busy = false, generation = 0, retry = null
+  let token = null, generation = 0
+  let monitorTask = null
+  let sendingCount = 0
   let seenQuotes = new Set()
   let knownMessages = []
   let manual = false
@@ -27,11 +29,9 @@
   function save() {
     try { localStorage.setItem(STORAGE, JSON.stringify({token, seenQuotes: [...seenQuotes], expiresAt: Date.now() + SESSION_TTL})) } catch (_) {}
   }
-  function setBusy(value) {
-    busy = value
-    send.disabled = value || manual
-    input.disabled = value
-    reset.disabled = value
+  function setBusy() {
+    send.disabled = manual
+    reset.disabled = false
   }
   async function request(route, body) {
     const controller = new AbortController()
@@ -76,6 +76,7 @@
     }
     save()
     manual = Boolean(data.manual_mode)
+    send.disabled = manual
     return data
   }
   async function poll(activeGeneration, track) {
@@ -109,28 +110,47 @@
   form.addEventListener('submit', async event => {
     event.preventDefault()
     const content = input.value.trim()
-    if (!content || !consent.checked || busy || manual) return
+    if (!content || !consent.checked || manual) return
     token ||= randomToken()
     save()
     try { window.logisticsAds?.reportChatStart() } catch (_) {}
-    const current = generation
-    const requestId = retry?.content === content ? retry.id : crypto.randomUUID()
-    retry = {content, id: requestId}
-    setBusy(true)
-    status.textContent = '正在發送查詢…'
+    input.value = ''
+    sendMessage(content, crypto.randomUUID(), generation)
+  })
+  async function sendMessage(content, requestId, current) {
+    sendingCount++
+    status.textContent = '正在发送查询…'
     try {
       await request('message', {session_token: token, request_id: requestId, content})
-      retry = null
-      input.value = ''
-      await poll(current, true)
+      if (current === generation) startMonitor(current, true)
     } catch (_) {
-      status.textContent = '查詢服務暫時不可用。請重試，或使用自助報價工具。'
-    } finally { if (current === generation) setBusy(false) }
-  })
+      if (current === generation) status.textContent = '查詢服務暫時不可用，請重試。'
+    } finally {
+      sendingCount--
+      if (current === generation) send.disabled = manual
+    }
+  }
+  function startMonitor(current, track) {
+    if (current !== generation || monitorTask) return
+    const task = poll(current, track)
+      .catch(() => {
+        if (current === generation) status.textContent = '查詢服務暫時不可用，請重試。'
+      })
+      .finally(() => {
+        if (monitorTask === task) monitorTask = null
+        if (current === generation && sendingCount === 0 && !manual && !monitorTask) {
+          // A message can arrive as the previous monitor is completing.
+          refresh(current, false).then(data => {
+            if (data && ['PENDING', 'PROCESSING'].includes(data.status)) startMonitor(current, track)
+          }).catch(() => {})
+        }
+      })
+    monitorTask = task
+  }
   reset.addEventListener('click', () => {
     generation++
     token = null
-    retry = null
+    monitorTask = null
     manual = false
     seenQuotes.clear()
     try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
@@ -153,9 +173,7 @@
       consent.checked = true
       save()
       sessionStorage.removeItem(STORAGE)
-      setBusy(true)
-      poll(generation, false).catch(() => {status.textContent = '暫時無法恢復對話。'})
-        .finally(() => setBusy(false))
+      startMonitor(generation, false)
     } else {
       localStorage.removeItem(STORAGE)
       sessionStorage.removeItem(STORAGE)
