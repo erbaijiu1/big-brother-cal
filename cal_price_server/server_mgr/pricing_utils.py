@@ -181,9 +181,10 @@ def get_type_max_fee(price_rules: str, volume: float, weight: float, quantity: i
         logger.debug(f"earn_money: {earn_money}, unit_price: {unit_price}")
 
     # logger.info(f"unit_price: {unit_price}, earn_money: {earn_money}")
-    if target_rule is not None:
+    # 未命中数量规则时仍可能产生基础费用，必须随总价返回，避免对客明细漏项。
+    if target_rule is not None or unit_price > 0:
         details.append(FeeDetail(
-            name=name, rule=target_rule, applied_value=target_unit,
+            name=name, rule=target_rule or {}, applied_value=target_unit,
             amount=unit_price,
             cn_name=cn_name
         ))

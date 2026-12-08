@@ -25,7 +25,7 @@ test('quote prefill includes real business reference, selected option and price'
   const a = handoff.link(message,'WhatsApp 確認寄件','quote')
   assert.match(message,/HC001/)
   assert.match(message,/QUO-TEST/)
-  assert.match(message,/方案：2/)
+  assert.doesNotMatch(message,/方案：/)
   assert.match(message,/CNY 480.00/)
   assert.match(message,/有電梯/)
   assert.equal(decodeURIComponent(a.href.split('?text=')[1]),message)
@@ -57,4 +57,19 @@ test('self-service quote reuses one request id after a failed attempt', () => {
   assert.match(siteCode, /selfQuoteRetry\?\.requestKey !== requestKey/)
   assert.match(siteCode, /request_id: requestId/)
   assert.match(siteCode, /selfQuoteRetry = null/)
+})
+
+
+test('chat shows only a contact link while carrying quote details and notes', () => {
+  const {handoff} = setup()
+  const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)}}
+  handoff.renderChatHandoff(parent, [{quote_no:'QUO-1', goods:'梳化', options:[
+    {total_price:460, assumptions:['按地面交收計算']}, {total_price:500}
+  ]}], 'HC001')
+  assert.equal(parent.children.length, 1)
+  assert.equal(parent.children[0].tag, 'a')
+  const message = decodeURIComponent(parent.children[0].href.split('?text=')[1])
+  assert.match(message, /QUO-1/)
+  assert.match(message, /460.00/)
+  assert.match(message, /地面交收/)
 })

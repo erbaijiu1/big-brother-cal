@@ -1,14 +1,13 @@
 (() => {
   'use strict'
   const phone = '8614739720184' // Existing website business contact.
-  const cta = 'WhatsApp 確認寄件'
+  const cta = 'WhatsApp 聯絡客服確認寄件'
   const has = value => value !== null && value !== undefined && value !== ''
   const flag = value => value === true || value === '1' || value === 1
   function messageFor(quote, option) {
     const lines = ['你好，我想確認以下寄件報價：']
     if (quote.customer_no) lines.push('客戶編號：' + quote.customer_no)
     if (quote.quote_no) lines.push('報價編號：' + quote.quote_no)
-    if (option.option_no) lines.push('方案：' + option.option_no)
     if (quote.goods) lines.push('貨物：' + quote.goods)
     if (Number(quote.weight) > 0) lines.push('重量：' + quote.weight + ' kg')
     if (Number(quote.volume) > 0) lines.push('體積：' + quote.volume + ' m³')
@@ -19,6 +18,7 @@
     }
     if (option.transport_method) lines.push('運輸：' + option.transport_method)
     if (Number(option.total_price) > 0) lines.push('參考運費：' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2))
+    for (const assumption of option.assumptions || []) lines.push('備註：' + assumption)
     if (quote.expired) lines.push('此報價已過期，請重新核價。')
     lines.push('請問下一步如何安排寄件？')
     return lines.join('\n')
@@ -42,11 +42,16 @@
     const card = document.createElement('article')
     card.className = 'wa-quote-card'
     const heading = document.createElement('strong')
-    heading.textContent = (option.transport_method || '參考報價') + ' · ' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2)
+    heading.textContent = '參考運費 · ' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2)
     const details = document.createElement('p')
-    details.textContent = messageFor(quote, option).split('\n').slice(1, -1).join(' · ')
+    const summary = []
+    if (quote.goods) summary.push('貨物：' + quote.goods)
+    if (Number(quote.weight) > 0) summary.push('重量：' + quote.weight + ' kg')
+    if (Number(quote.volume) > 0) summary.push('體積：' + quote.volume + ' m³')
+    if (quote.district || quote.sub_district) summary.push('目的地：' + [quote.district, quote.sub_district].filter(Boolean).join(' / '))
+    details.textContent = summary.join(' · ')
     const notice = document.createElement('small')
-    notice.textContent = quote.expired ? '歷史報價已過期，請客服重新核價。' : '參考報價，最終以實際入倉及派送確認為準。'
+    notice.textContent = quote.expired ? '歷史報價已過期，請客服重新核價。' : '參考報價，運費會根據貨物重量及體積計算，最終以實際入倉及派送確認為準。'
     card.append(heading, details)
     for (const fee of option.fee_details || []) {
       const row = document.createElement('small')
@@ -54,11 +59,15 @@
       card.append(row)
     }
     for (const assumption of option.assumptions || []) {
+      if (assumption.includes('地面交收')) continue
       const row = document.createElement('small')
       row.textContent = assumption
       card.append(row)
     }
     card.append(notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote'))
+    const handoffHint = document.createElement('small')
+    handoffHint.textContent = '點擊後會帶上報價資料，客服將協助確認。'
+    card.append(handoffHint)
     return card
   }
   function renderQuotes(parent, quotes, customerNo) {
@@ -76,5 +85,15 @@
     }
     if (!parent.childElementCount) parent.append(contact(customerNo))
   }
-  window.logisticsHandoff = Object.freeze({messageFor, link, contact, quoteCard, renderQuotes})
+  function renderChatHandoff(parent, quotes, customerNo) {
+    parent.replaceChildren()
+    const quote = (quotes || [])[0]
+    const option = (quote?.options || [])
+      .filter(item => Number(item.total_price) > 0)
+      .reduce((best, item) => !best || Number(item.total_price) < Number(best.total_price) ? item : best, null)
+    parent.append(option
+      ? link(messageFor(quote, option), 'WhatsApp 聯絡客服', 'quote')
+      : contact(customerNo))
+  }
+  window.logisticsHandoff = Object.freeze({messageFor, link, contact, quoteCard, renderQuotes, renderChatHandoff})
 })()

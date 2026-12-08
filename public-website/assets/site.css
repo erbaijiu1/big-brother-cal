@@ -253,13 +253,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .result-empty { padding: 54px 20px; text-align: center; color: var(--muted); background: #f1f2ed; border-radius: 10px; }
 .result-disclaimer { margin: 22px 0 0; color: #7b8881; font-size: 11px; }
 
-.company-section { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(50px, 10vw, 150px); background: var(--paper-bright); }
+.company-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 90px); padding-top: clamp(56px, 6vw, 90px); padding-bottom: clamp(56px, 6vw, 90px); background: var(--paper-bright); }
+.company-statement h2 { font-size: clamp(30px, 3.2vw, 46px); line-height: 1.25; }
 .company-statement > p:last-child { max-width: 600px; color: var(--muted); }
 .company-data { margin: 0; border-top: 2px solid var(--ink); }
-.company-data div { padding: 22px 0; display: grid; grid-template-columns: 150px 1fr; gap: 26px; border-bottom: 1px solid var(--line); transition: padding-left .2s ease, background .2s ease; }
-.company-data div:hover { padding-left: 14px; background: linear-gradient(90deg, rgba(187,209,193,.22), transparent); }
+.company-data div { padding: 22px 0; display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); }
 .company-data dt { color: var(--muted); font-size: 12px; }
-.company-data dd { margin: 0; font-weight: 600; }
+.company-data dd { margin: 0; font-weight: 600; line-height: 1.7; overflow-wrap: anywhere; }
 
 .contact-section { padding: clamp(80px, 10vw, 140px) clamp(24px, 7vw, 120px); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 80px; color: white; background: var(--ink-deep); }
 .contact-section > div > p:not(.eyebrow) { max-width: 700px; color: rgba(255,255,255,.6); }

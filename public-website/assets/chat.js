@@ -3,7 +3,6 @@
   const form = document.getElementById('web-chat-form')
   if (!form) return
   const input = document.getElementById('web-chat-input')
-  const consent = document.getElementById('web-chat-consent')
   const send = document.getElementById('web-chat-send')
   const reset = document.getElementById('web-chat-reset')
   const messages = document.getElementById('web-chat-messages')
@@ -14,7 +13,7 @@
   quotePanel.id = 'web-chat-quotes'
   messages.after(quotePanel)
   let customerNo = null
-  window.logisticsHandoff.renderQuotes(quotePanel, [], null)
+  window.logisticsHandoff.renderChatHandoff(quotePanel, [], null)
   const API = '/logistics_ai_agent/api/web-chat/'
   let token = null, generation = 0
   let monitorTask = null
@@ -62,7 +61,7 @@
     if (activeGeneration !== generation) return null
     render(data.messages || [])
     customerNo = data.customer_no || null
-    window.logisticsHandoff.renderQuotes(quotePanel, data.quotes || [], customerNo)
+    window.logisticsHandoff.renderChatHandoff(quotePanel, data.quotes || [], customerNo)
     const floating = document.getElementById('wa-contact-float')
     if (floating && customerNo) floating.href = window.logisticsHandoff.contact(customerNo).href
     for (const id of data.quote_ids || []) {
@@ -110,7 +109,7 @@
   form.addEventListener('submit', async event => {
     event.preventDefault()
     const content = input.value.trim()
-    if (!content || !consent.checked || manual) return
+    if (!content || manual) return
     token ||= randomToken()
     save()
     try { window.logisticsAds?.reportChatStart() } catch (_) {}
@@ -155,13 +154,12 @@
     seenQuotes.clear()
     try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
     customerNo = null
-    window.logisticsHandoff.renderQuotes(quotePanel, [], null)
+    window.logisticsHandoff.renderChatHandoff(quotePanel, [], null)
     const floating = document.getElementById('wa-contact-float')
     if (floating) floating.href = window.logisticsHandoff.contact(null).href
     render([])
     status.textContent = ''
     input.value = ''
-    consent.checked = false
     setBusy(false)
   })
   try {
@@ -170,7 +168,6 @@
     if (stored && /^[a-f0-9]{64}$/.test(stored.token) && (stored.expiresAt > Date.now() || (!stored.expiresAt && old))) {
       token = stored.token
       seenQuotes = new Set(stored.seenQuotes || [])
-      consent.checked = true
       save()
       sessionStorage.removeItem(STORAGE)
       startMonitor(generation, false)
