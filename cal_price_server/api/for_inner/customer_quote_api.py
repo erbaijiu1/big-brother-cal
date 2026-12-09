@@ -158,5 +158,6 @@ async def calculate_customer_quote(data: QuoteRequest, db: Session = Depends(get
                 "notice": category.acceptance_notice or "" if category else "分类未配置，需人工确认",
             },
             "options": options,
+            "missing_fields": legacy_result.get("missing_fields", []),
         },
     }

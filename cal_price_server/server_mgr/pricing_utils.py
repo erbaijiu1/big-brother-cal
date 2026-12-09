@@ -299,6 +299,11 @@ def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: floa
             # 禁收条件使用严格大于，30kg 本身仍可报价。
             if weight <= float(value):
                 return False
+        elif key == 'quantity_lt':
+            # 数量由请求顶层传入；缺失也按不能完成按箱报价处理。
+            quantity=context.get('_quote_quantity')
+            if quantity is not None and quantity >= float(value):
+                return False
         # 处理“必须是冷链”
         # elif key == "need_cold_chain":
         #     if context.get('need_cold_chain') != value:
@@ -312,8 +317,20 @@ def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: floa
     # 所有过滤条件都通过才返回 True
     return True
 
+def pricing_requires_box_count(rule: PricingRule, context) -> bool:
+    """依赖件/箱数的费用项必须有数量，即使同时有重量价也不能漏掉比较。"""
+    regional_transport, regional_delivery = get_region_rules(getattr(rule, 'region_rules', None), context)
+    for overrides, column in ((regional_transport, 'unit_price_rules'), (regional_delivery, 'delivery_fee_rules')):
+        fees = overrides or json.loads(getattr(rule, column, None) or '[]')
+        if any(fee.get('prize_type') == 'PCS' for fee in fees):
+            return True
+    return False
+
+
 def check_if_channel_rule_filter(rule: PricingRule, context, weight, volume, quantity=None):
     context={**(context or {}),'_quote_quantity':quantity,'_quote_weight':weight,'_quote_volume':volume}
+    if (quantity is None or quantity <= 0) and pricing_requires_box_count(rule, context):
+        return True
     if check_if_channel_filter(rule.channel, context, weight, volume):
         logger.info(f"Skipping rule {rule.channel} due to filters")
         return True
@@ -466,10 +483,13 @@ async def get_pricing_for_web_comm(data):
     try:
         rules = get_pricing_rule_by_category_id(category_id)
         quote_list = []
+        missing_fields = set()
 
         for rule in rules:
             try:
                 if check_if_channel_rule_filter(rule, extra_fee_data, weight, volume, quantity):
+                    if (quantity is None or quantity <= 0) and pricing_requires_box_count(rule, extra_fee_data):
+                        missing_fields.add('箱数')
                     logger.info(f"跳过规则, 渠道: {rule.channel}, 规则ID: {rule.id}")
                     continue
 
@@ -501,7 +521,7 @@ async def get_pricing_for_web_comm(data):
                 logger.error(f"计算渠道 {rule.channel} 报价失败, 规则ID:{rule.id}: {e}", exc_info=True)
 
         sorted_quotes = sorted(quote_list, key=lambda x: x['total_price'])
-        return {"code": 200, "message": "success", "data": sorted_quotes}
+        return {"code": 200, "message": "success", "data": sorted_quotes, "missing_fields": sorted(missing_fields)}
 
     except Exception as e:
         logger.error(f"获取报价列表失败: {e}")
