@@ -298,6 +298,15 @@ const unitOf = (r) => {
 }
 
 const rangeText = (r) => {
+  if (r?.round_weight_up === true && unitOf(r) === 'KG') {
+    const parts = Array.isArray(r.range) ? r.range : String(r.range).replace(/[\[\]\s]/g, '').replace(',', '-').split('-')
+    const [low, high] = parts.map(Number)
+    if (parts.length === 2 && Number.isFinite(low) && Number.isFinite(high)) {
+      if (low === 0) return `${stripZeros(high)}KG以内`
+      const start = Math.floor(low) + 1
+      return high === DEFAULT_MAX ? `${start}KG及以上` : `${start}–${Math.floor(high)}KG`
+    }
+  }
   // 支持 [min,max] / "min-max" / "[min,max]"
   if (Array.isArray(r?.range)) {
     const [a, b] = r.range
@@ -319,6 +328,9 @@ const rangeText = (r) => {
 }
 
 const priceDesc = (r) => {
+  if (r?.max_fee !== undefined && r?.base_fees !== undefined) {
+    return `首重 ${stripZeros(r.base_fees)} 元（含 ${stripZeros(r.deduction_value || 0)}KG），续重 ${stripZeros(r.unit_price)} 元/KG，最高 ${stripZeros(r.max_fee)} 元`
+  }
   // 一口价
   if (r?.prize !== undefined && r?.prize !== null && r?.prize !== '') {
     return `一口价 ${stripZeros(r.prize)} 元`

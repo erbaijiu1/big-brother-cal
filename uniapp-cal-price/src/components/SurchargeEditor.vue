@@ -24,12 +24,13 @@
           <view class="rule-body">
             <view class="row"><text class="lbl">价格</text><text>¥{{ r.price }}</text></view>
             <view class="row"
-              v-if="r.conditions && (r.conditions.volume_range || r.conditions.weight_range || r.conditions.vehicle)">
+              v-if="r.conditions && (r.conditions.volume_range || r.conditions.weight_range || r.conditions.vehicle || r.conditions.cargo_size)">
               <text class="lbl">条件</text>
               <text>
                 <template v-if="r.conditions.volume_range">体积: {{ r.conditions.volume_range }}；</template>
                 <template v-if="r.conditions.weight_range">重量: {{ r.conditions.weight_range }}；</template>
                 <template v-if="r.conditions.vehicle">车型: {{ r.conditions.vehicle }}；</template>
+                <template v-if="r.conditions.cargo_size">货物大小: {{ r.conditions.cargo_size === 'small' ? '小件' : '大件' }}；</template>
               </text>
             </view>
             <view class="row"><text class="lbl">合并</text><text>{{ r.combine || 'sum' }}</text></view>
@@ -93,6 +94,12 @@
             </uni-forms-item>
 
             <!-- 条件(选填) —— 替换原来的 3 个 easyinput -->
+            <uni-forms-item label="货物大小">
+              <picker :range="cargoSizeOptions" range-key="label" @change="onCargoSizeChange">
+                <view class="picker">{{ cargoSizeOptions.find(v => v.value === ruleForm.conditions.cargo_size)?.label || '不限' }}</view>
+              </picker>
+              <text>按已知重量和体积判断，任一超过40kg或0.2m³为大件；长度需另行确认。</text>
+            </uni-forms-item>
             <uni-forms-item label="条件(选填)">
               <view class="cond">
                 <!-- 体积范围 -->
@@ -267,7 +274,7 @@ const editingIdx = ref(null)
 const ruleForm = reactive({
   key: '', title: '', type: 'global',
   price: 0, combine: 'sum',
-  conditions: { volume_range: '', weight_range: '', vehicle: '' },
+  conditions: { volume_range: '', weight_range: '', vehicle: '', cargo_size: '' },
   resolve: 'runtime',
   scope: { mode: 'area_category', ids: [] },
   sub_ids_snapshot: null,
@@ -310,6 +317,7 @@ function openEditor() {
 function editRule(idx) {
   editingIdx.value = idx
   Object.assign(ruleForm, JSON.parse(JSON.stringify(form.surcharges[idx])))
+  ruleForm.conditions = { volume_range: '', weight_range: '', vehicle: '', cargo_size: '', ...(ruleForm.conditions || {}) }
   // pickedIds.value = (ruleForm.scope?.ids || []).slice()
   console.log("scope:", ruleForm.scope?.ids)
   pickedIds.value = (ruleForm.scope?.ids || []).map(String)
@@ -405,7 +413,7 @@ function onScopeModeChange(e) {
 function resetRuleForm() {
   Object.assign(ruleForm, {
     key: '', title: '', type: 'global', price: 0, combine: 'sum',
-    conditions: { volume_range: '', weight_range: '', vehicle: '' },
+    conditions: { volume_range: '', weight_range: '', vehicle: '', cargo_size: '' },
     resolve: 'runtime', scope: { mode: 'area_category', ids: [] }, sub_ids_snapshot: null
   })
   pickedIds.value = []
@@ -480,6 +488,14 @@ const vehicleOptions = [
   { label: '中卡车', value: 'truck_medium' },
   { label: '大卡车', value: 'truck_large' },
 ]
+const cargoSizeOptions = [
+  {label: '不限', value: ''},
+  {label: '小件（已知重量≤40kg且体积≤0.2m³）', value: 'small'},
+  {label: '大件（重量>40kg或体积>0.2m³）', value: 'large'},
+]
+function onCargoSizeChange(e) {
+  ruleForm.conditions.cargo_size = cargoSizeOptions[e.detail.value].value
+}
 function onVehicleChange(e) {
   ruleForm.conditions.vehicle = vehicleOptions[e.detail.value].value
 }

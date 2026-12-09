@@ -4,16 +4,28 @@
     <uni-forms :modelValue="query" class="search-bar" label-position="left" :label-width="120">
       <!-- 渠道 -->
       <uni-forms-item name="channel" label="渠道">
+        <!-- #ifdef H5 -->
+        <SearchableFilter id="pricing-channel" v-model="query.channel" label="渠道"
+          :options="channelOptions.map(option => ({value: option.channel_code, label: option.display}))" @change="onFilterChange" />
+        <!-- #endif -->
+        <!-- #ifndef H5 -->
         <picker :range="channelOptions" range-key="display" :value="channelIndex" @change="onChannelChange">
           <view class="picker">{{ channelDisplay || '全部' }}</view>
         </picker>
+        <!-- #endif -->
       </uni-forms-item>
 
       <!-- 分类 -->
       <uni-forms-item name="category_id" label="分类">
+        <!-- #ifdef H5 -->
+        <SearchableFilter id="pricing-category" v-model="query.category_id" label="分类"
+          :options="categoryOptions.map(option => ({value: option.category_id, label: option.main_category}))" @change="onFilterChange" />
+        <!-- #endif -->
+        <!-- #ifndef H5 -->
         <picker :range="categoryOptions" range-key="main_category" :value="categoryIndex" @change="onCategoryChange">
           <view class="picker">{{ categoryDisplay || '全部' }}</view>
         </picker>
+        <!-- #endif -->
       </uni-forms-item>
 
       <view class="btn-group">
@@ -67,13 +79,13 @@
         <text class="remark" :title="row.remark">{{ row.remark }}</text>
 
         <view class="status">
-          <uni-tag :text="row.status == 2 ? '已删' : '正常'" :type="row.status == 2 ? 'error' : 'success'" size="mini" />
+          <uni-tag :text="row.status == 2 ? '已删' : row.status == 0 ? '失效' : '正常'" :type="row.status == 2 ? 'error' : row.status == 0 ? 'warning' : 'success'" size="mini" />
         </view>
 
         <view class="action">
           <button v-if="row.status != 2" size="mini" plain @click="showEditDialog(row)">编辑</button>
           <button v-if="row.status != 2" size="mini" type="warn" :plain="true" @click="handleDelete(row)">删</button>
-          <button v-if="row.status == 2" size="mini" type="primary" plain @click="handleRecover(row)">恢</button>
+          <button v-if="row.status == 2 || row.status == 0" size="mini" type="primary" plain @click="handleRecover(row)">{{ row.status == 0 ? '启用' : '恢' }}</button>
         </view>
       </view>
     </scroll-view>
@@ -100,6 +112,8 @@ import { onPullDownRefresh } from '@dcloudio/uni-app'
 import { request } from '@/common/utils/request'   // ✅ 统一封装请求
 import RuleViewer from '@/components/RuleViewer.vue'
 import RuleEditor from '@/components/RuleEditor.vue'
+import SearchableFilter from '@/components/SearchableFilter.vue'
+
 
 const list = ref([])
 const total = ref(0)
@@ -201,6 +215,10 @@ function onChannelChange(e) {
   query.channel = channelOptions.value[e.detail.value]?.channel_code || '';
   query.page = 1;               // 切换筛选重置到第 1 页
   fetchData();
+}
+function onFilterChange() {
+  query.page = 1
+  fetchData()
 }
 
 /** ==== 分类选择 ==== */
@@ -313,6 +331,10 @@ onPullDownRefresh(() => { fetchData(); uni.stopPullDownRefresh() })
   flex-wrap: wrap;
   gap: 16rpx 24rpx;
 }
+/* uni-forms内还有uni-form和span，实际筛选项需要在这一层占满宽度。 */
+.search-bar > uni-form { width: 100%; min-width: 0; }
+.search-bar > uni-form > span { display: flex; flex-wrap: wrap; gap: 16rpx 24rpx; }
+.search-bar .searchable-filter { max-width: 360px; min-width: min(220px, 100%); }
 .search-bar .uni-forms-item {
   width: calc(50% - 12rpx);
   margin-bottom: 2rpx !important;

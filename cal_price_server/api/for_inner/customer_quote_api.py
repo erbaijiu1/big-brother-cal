@@ -12,6 +12,7 @@ from server_mgr.customer_quote_utils import (
     build_customer_fee_summary,
     parse_customer_price_tiers,
     parse_customer_quote_config,
+    customer_service_notice,
 )
 from server_mgr.pricing_utils import QuoteRequest, get_pricing_for_web_comm
 
@@ -116,6 +117,9 @@ async def calculate_customer_quote(data: QuoteRequest, db: Session = Depends(get
         assumptions = []
         if upstairs in (None, "", -1):
             assumptions.append("客户未提供上楼信息，本次按地面交收计算")
+        notice = customer_service_notice(channel.customer_quote_config if channel else None)
+        if notice:
+            assumptions.append(notice)
 
         options.append(
             {

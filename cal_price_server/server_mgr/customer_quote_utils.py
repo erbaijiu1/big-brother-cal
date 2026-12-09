@@ -61,6 +61,15 @@ def parse_customer_quote_config(value: Any) -> Dict[str, Any]:
         return {}
 
 
+def customer_service_notice(value: Any) -> str:
+    """对客仅使用专门配置的简短提示，不回退到内部渠道备注。"""
+    config = parse_customer_quote_config(value)
+    if config.get('enabled') is False:
+        return ''
+    notice = config.get('primary_notice')
+    return notice.strip() if isinstance(notice, str) else ''
+
+
 def parse_customer_price_tiers(value: Any) -> list[Dict[str, Any]]:
     if isinstance(value, str):
         try:

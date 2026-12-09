@@ -4,6 +4,7 @@ from db.sqlalchemy_define import get_session_factory
 from utils.logger_config import logger
 from typing import List, Optional
 from datetime import datetime
+from utils.sub_district_compat import canonical_sub_district_id, canonical_sub_district_name, LEGACY_SUB_DISTRICTS
 
 # 缓存相关变量
 _sub_district_cache = None
@@ -53,6 +54,7 @@ def get_sub_district_by_id(sub_district_id: int) -> Optional[SubDistrict]:
         SubDistrict: SubDistrict对象或None
     """
     try:
+        sub_district_id = canonical_sub_district_id(sub_district_id)
         all_sub_districts = _get_all_sub_districts_from_cache()
         for sub_district in all_sub_districts:
             if sub_district.id == sub_district_id:
@@ -73,9 +75,10 @@ def get_sub_district_by_name(name_cn: str) -> Optional[SubDistrict]:
         SubDistrict: SubDistrict对象或None
     """
     try:
+        name_cn = canonical_sub_district_name(name_cn)
         all_sub_districts = _get_all_sub_districts_from_cache()
         for sub_district in all_sub_districts:
-            if sub_district.name_cn == name_cn:
+            if sub_district.id not in LEGACY_SUB_DISTRICTS and sub_district.name_cn == name_cn:
                 return sub_district
         return None
     except Exception as e:
@@ -90,7 +93,7 @@ def get_all_sub_districts() -> List[SubDistrict]:
         List[SubDistrict]: SubDistrict对象列表
     """
     try:
-        return _get_all_sub_districts_from_cache()
+        return [row for row in _get_all_sub_districts_from_cache() if row.id not in LEGACY_SUB_DISTRICTS]
     except Exception as e:
         logger.error(f"Error occurred while querying all sub districts: {e}")
         raise
@@ -111,7 +114,7 @@ def get_sub_district_names_by_ids(sub_district_ids: List[int]) -> List[str]:
 
     try:
         all_sub_districts = _get_all_sub_districts_from_cache()
-        id_set = set(sub_district_ids)
+        id_set = {canonical_sub_district_id(value) for value in sub_district_ids}
         result = [sub_district.name_cn for sub_district in all_sub_districts if sub_district.id in id_set]
         return result
     except Exception as e:
@@ -130,7 +133,7 @@ def get_sub_districts_by_district_id(district_id: int) -> List[SubDistrict]:
     """
     try:
         all_sub_districts = _get_all_sub_districts_from_cache()
-        result = [sub_district for sub_district in all_sub_districts if sub_district.district_id == district_id]
+        result = [sub_district for sub_district in all_sub_districts if sub_district.district_id == district_id and sub_district.id not in LEGACY_SUB_DISTRICTS]
         return result
     except Exception as e:
         logger.error(f"Error occurred while querying sub districts by district id: {e}")
@@ -152,7 +155,7 @@ def get_sub_districts_by_district_ids(district_ids: List[int]) -> List[SubDistri
     try:
         all_sub_districts = _get_all_sub_districts_from_cache()
         district_id_set = set(district_ids)
-        result = [sub_district for sub_district in all_sub_districts if sub_district.district_id in district_id_set]
+        result = [sub_district for sub_district in all_sub_districts if sub_district.district_id in district_id_set and sub_district.id not in LEGACY_SUB_DISTRICTS]
         return result
     except Exception as e:
         logger.error(f"Error occurred while querying sub districts by district ids: {e}")
@@ -167,7 +170,7 @@ def get_remote_sub_districts() -> List[SubDistrict]:
     """
     try:
         all_sub_districts = _get_all_sub_districts_from_cache()
-        result = [sub_district for sub_district in all_sub_districts if sub_district.is_remote]
+        result = [sub_district for sub_district in all_sub_districts if sub_district.is_remote and sub_district.id not in LEGACY_SUB_DISTRICTS]
         return result
     except Exception as e:
         logger.error(f"Error occurred while querying remote sub districts: {e}")

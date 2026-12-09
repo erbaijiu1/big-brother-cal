@@ -25,6 +25,7 @@
       <text class="col-prize">一口价(总价)</text>
       <text class="col-base">基础费(最低)</text>
       <text class="col-deduct">包多少({{ activeUnit }})</text>
+      <text class="col-cap">成本上限(元)</text>
       <text class="col-step" v-if="activeUnit === 'PCS'">起订量</text>
       <text class="col-action"></text>
     </view>
@@ -43,6 +44,7 @@
 
       <uni-easyinput class="col-base" type="number" v-model="r.base_fees" placeholder="可选" />
       <uni-easyinput class="col-deduct" type="number" v-model="r.deduction_value" placeholder="可选" />
+      <uni-easyinput class="col-cap" type="number" v-model="r.max_fee" placeholder="不封顶" />
       
       <!-- 起订量（仅件计费显示） -->
       <uni-easyinput v-if="activeUnit === 'PCS'" class="col-step" type="number" v-model="r._minimum_unit" placeholder="默认0(不限制)" />
@@ -52,6 +54,7 @@
       </view>
     </view>
 
+    <text class="cap-hint">成本上限只限制该区间的成本费用，留空不封顶；对客加价另行计算。</text>
     <view class="add-row">
       <button size="mini" type="primary" plain @click="addRow">+ 添加区间</button>
     </view>
@@ -186,6 +189,11 @@ function validateTierCoverageAndOverlap(group, unitLabel = 'KG') {
     // 至少有"单价"或"一口价"之一
     const hasUnitPrice = r.unit_price !== '' && !isNaN(Number(r.unit_price))
     const hasPrize     = r._prize     !== '' && !isNaN(Number(r._prize))
+    if (!isEmpty(r.max_fee)) {
+      const cap = Number(r.max_fee)
+      if (!Number.isFinite(cap) || cap < 0) issues.push(`${unitLabel} 第 ${i + 1} 行成本上限须为非负数字`)
+      if (hasPrize) issues.push(`${unitLabel} 第 ${i + 1} 行一口价无需再设置成本上限`)
+    }
     if (!hasUnitPrice && !hasPrize) {
       issues.push(`${unitLabel} 第 ${i + 1} 行需填写 单价 或 一口价`)
     }
@@ -250,6 +258,8 @@ function ingest(arr) {
       _prize: rowPrize,
       base_fees:        cleanNumForInput(firstNonNil(raw, 'base_fees', 'base_fee', 'basic_fee', '基础费')),
       deduction_value:  cleanNumForInput(firstNonNil(raw, 'deduction_value', 'deduct', 'deduction', '扣减')),
+      round_weight_up: raw.round_weight_up === true,
+      max_fee: cleanNumForInput(raw.max_fee),
       _minimum_unit:  cleanNumForInput(firstNonNil(raw, 'minimum_unit', 'step_size', 'stepSize', '起订量', '计费步长')) || '0',
     })
   })
@@ -280,6 +290,8 @@ function emitOut() {
       if (!rangeText) return
 
       const item = { range: rangeText, prize_type: unit }
+      if (unit === 'KG' && r.round_weight_up) item.round_weight_up = true
+      if (r.max_fee !== undefined && r.max_fee !== null && r.max_fee !== '') item.max_fee = Number(r.max_fee)
       const prize = toNumOrBlank(r._prize)
       const up    = toNumOrBlank(r.unit_price)
       if (prize !== '') item.prize = prize
@@ -306,7 +318,7 @@ function addRow() {
   curr.value.rows.push({
     range: '', _min: '', _max: '',
     unit_price: '', _prize: '',
-    base_fees: '', deduction_value: '', _minimum_unit: '0'
+    base_fees: '', deduction_value: '', max_fee: '', _minimum_unit: '0'
   })
 }
 function removeRow(i) { curr.value.rows.splice(i, 1); emitOut() }
@@ -408,6 +420,9 @@ defineExpose({ save })
   text-align: center;
 }
 
+.col-cap { flex: 0 0 150rpx; text-align: center; }
+.cap-hint { font-size: 24rpx; color: #66776f; line-height: 1.5; }
+
 .col-action {
   flex: 0 0 80rpx;
   text-align: right;
@@ -444,6 +459,7 @@ defineExpose({ save })
   .col-prize,
   .col-base,
   .col-deduct,
+  .col-cap,
   .col-step {
     flex: 1 1 calc(50% - 12rpx);
     min-width: 42%;

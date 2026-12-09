@@ -81,6 +81,7 @@ const normalized = computed(() => {
     if (c.volume_range) condParts.push(`体积 ${c.volume_range}`)
     if (c.weight_range) condParts.push(`重量 ${c.weight_range}`)
     if (c.vehicle)      condParts.push(`车型 ${c.vehicle}`)
+    if (c.cargo_size)   condParts.push(c.cargo_size === 'small' ? '小件' : '大件')
     return { ...r, conditionsText: condParts.join('，') }
   })
 })

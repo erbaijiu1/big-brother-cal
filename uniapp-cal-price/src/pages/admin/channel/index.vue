@@ -67,7 +67,7 @@
 
     <!-- █████ 编辑弹窗 █████ -->
     <uni-popup ref="editPopup" type="dialog" class="wide-popup">
-      <view class="edit-dialog">
+      <view class="channel-edit-dialog">
         <uni-forms :modelValue="editDialog.form" :rules="editRules" ref="editFormRef" label-width="80px">
           <uni-forms-item name="channel_code" label="渠道编码">
             <uni-easyinput v-model="editDialog.form.channel_code" placeholder="请输入渠道编码" :disabled="editDialog.isEdit" />
@@ -443,18 +443,15 @@ async function preloadNameMaps() {
 .pagination { margin: 32rpx 0; text-align: center; }
 
 /* ===== 弹窗 ===== */
-.edit-dialog {
+.channel-edit-dialog {
   background: #ffffff;
-  padding: 24rpx;
+  padding: 24px;
   border-radius: 12rpx;
-  width: 90%; /* Use 90% of the viewport width */
-  max-width: 800rpx; /* Optional: limit maximum width */
-}
-
-.wide-popup .uni-popup__wrapper-box {
-  width: 90% !important;
-  max-width: 1000rpx !important;
-  min-width: 600rpx !important; /* 添加最小宽度以防止过窄 */
+  width: 860px;
+  max-width: calc(100vw - 32px);
+  max-height: 88vh;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .dialog-actions {

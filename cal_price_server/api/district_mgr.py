@@ -5,6 +5,7 @@ from api.login import jwt_auth
 from api_model.api_district import DistrictOut, DistrictCreate, SubDistrictOut, SubDistrictCreate, SubDistrictUpdate
 from db.db_models import District, SubDistrict
 from db.sqlalchemy_define import get_db
+from utils.sub_district_compat import LEGACY_SUB_DISTRICTS, canonical_sub_district_id
 
 router = APIRouter(prefix="/districts", tags=["District"], dependencies=[Depends(jwt_auth)])
 
@@ -36,6 +37,8 @@ def list_districts(db: Session = Depends(get_db)):
     # 创建一个字典来快速查找district id对应的sub_districts
     sub_districts_by_district = {}
     for sub in sub_districts:
+        if sub.id in LEGACY_SUB_DISTRICTS:
+            continue  # 历史ID保留在库中，仅正式地区参与新选择。
         if sub.district_id not in sub_districts_by_district:
             sub_districts_by_district[sub.district_id] = []
         sub_districts_by_district[sub.district_id].append(sub)
@@ -49,14 +52,13 @@ def list_districts(db: Session = Depends(get_db)):
 
 @router.put("/{id}", response_model=DistrictOut)
 def update_district(id: int, data: DistrictCreate, db: Session = Depends(get_db)):
+    if data.subs:
+        raise HTTPException(409, "请通过子地区接口逐条新增或编辑，整区保存不再删除重建子地区")
     dist = db.get(District, id)
     if not dist:
         raise HTTPException(404)
     dist.name_cn, dist.name_en = data.name_cn, data.name_en
-    # 清空再重建子区（简单写法）
-    db.query(SubDistrict).filter_by(district_id=id).delete()
-    for sub in data.subs:
-        db.add(SubDistrict(district_id=id, **sub.model_dump()))
+    # 行政区改名保留所有子地区ID；子地区变化使用独立接口。
     db.commit()
     db.refresh(dist)
     return dist
@@ -85,6 +87,7 @@ def create_subdistrict(district_id: int, data: SubDistrictCreate, db: Session = 
 @router.put("/subs/{id}", response_model=SubDistrictOut)
 def update_subdistrict(id: int, data: SubDistrictUpdate, db: Session = Depends(get_db)):
     """编辑子区"""
+    id = canonical_sub_district_id(id)
     sub = db.get(SubDistrict, id)
     if not sub:
         raise HTTPException(404, "SubDistrict not found")
@@ -97,6 +100,8 @@ def update_subdistrict(id: int, data: SubDistrictUpdate, db: Session = Depends(g
 @router.delete("/subs/{id}")
 def delete_subdistrict(id: int, db: Session = Depends(get_db)):
     """删除子区"""
+    if id in LEGACY_SUB_DISTRICTS or id in LEGACY_SUB_DISTRICTS.values():
+        raise HTTPException(409, "该地区有历史ID兼容关联，请先迁移关联后再删除")
     sub = db.get(SubDistrict, id)
     if not sub:
         raise HTTPException(404, "SubDistrict not found")
@@ -107,11 +112,15 @@ def delete_subdistrict(id: int, db: Session = Depends(get_db)):
 @router.get("/{district_id}/subs", response_model=list[SubDistrictOut])
 def list_subdistricts(district_id: int, db: Session = Depends(get_db)):
     """获取某行政区的所有子区"""
-    return db.query(SubDistrict).filter_by(district_id=district_id).all()
+    return db.query(SubDistrict).filter(
+        SubDistrict.district_id == district_id,
+        SubDistrict.id.notin_(LEGACY_SUB_DISTRICTS),
+    ).all()
 
 @router.get("/subs/{id}", response_model=SubDistrictOut)
 def get_subdistrict(id: int, db: Session = Depends(get_db)):
     """获取单个子区"""
+    id = canonical_sub_district_id(id)
     sub = db.get(SubDistrict, id)
     if not sub:
         raise HTTPException(404, "SubDistrict not found")
@@ -120,6 +129,7 @@ def get_subdistrict(id: int, db: Session = Depends(get_db)):
 # 可选：切换偏远区（其实直接 update_subdistrict 也可以实现）
 @router.put("/subs/{id}/remote", response_model=SubDistrictOut)
 def set_subdistrict_remote(id: int, is_remote: bool, db: Session = Depends(get_db)):
+    id = canonical_sub_district_id(id)
     sub = db.get(SubDistrict, id)
     if not sub:
         raise HTTPException(404, "SubDistrict not found")

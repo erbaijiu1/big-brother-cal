@@ -18,6 +18,7 @@ from db.db_models import (
     SubDistrict,
 )
 from db.sqlalchemy_define import get_db
+from utils.sub_district_compat import LEGACY_SUB_DISTRICTS, canonical_sub_district_id
 
 router = APIRouter(prefix="/channel_mgr", tags=["渠道管理"], dependencies=[Depends(jwt_auth)] )
 
@@ -50,13 +51,14 @@ class SurchargeConditions(BaseModel):
     volume_range: Optional[str] = None   # 例 "0-0.2"
     weight_range: Optional[str] = None
     vehicle: Optional[str] = None
+    cargo_size: Optional[Literal["", "small", "large"]] = None
 
 class SurchargeScope(BaseModel):
     mode: Literal["area_category", "district", "sub_district"]
     ids: List[int] = Field(default_factory=list)
 
 class SurchargeRule(BaseModel):
-    # key: str = Field(..., description="业务唯一键，如 sea_crossing_fee_van")
+    key: str = Field(default="", description="同类附加费合并键，保存时须保留")
     title: str = Field(..., description="显示标题")
     type: Literal["global", "area"] = "global"
     price: int = 0
@@ -139,6 +141,8 @@ class _AreaCache:
         dist_rows = db.query(SubDistrict.id, SubDistrict.district_id).all()
         cls._district_map = {}
         for sid, did in dist_rows:
+            if sid in LEGACY_SUB_DISTRICTS:
+                continue
             cls._district_map.setdefault(did, []).append(sid)
 
         cls._ts = time.time()
@@ -170,7 +174,7 @@ def _resolve_scope_to_sub_ids(db: Session, scope: SurchargeScope) -> List[int]:
 
     elif scope.mode == "sub_district":
         # 直接就是子区 id
-        return sorted(set(scope.ids or []))
+        return sorted({canonical_sub_district_id(value) for value in (scope.ids or [])})
 
     else:
         return []

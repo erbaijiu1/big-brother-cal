@@ -5,6 +5,7 @@ from api_model.api_district import AreaCategoryOut, AreaCategoryCreate
 from db.db_models import AreaCategory, AreaCategoryMap
 from db.sqlalchemy_define import get_db
 from api.login import jwt_auth  # 添加jwt_auth导入
+from utils.sub_district_compat import canonical_sub_district_id
 
 # 修改router定义，添加依赖
 router = APIRouter(prefix="/area_categories", tags=["AreaCategory"], dependencies=[Depends(jwt_auth)])
@@ -60,13 +61,14 @@ def bind_subs(cat_id: int, bind: BindSubsIn = Body(...), db: Session = Depends(g
     cat = db.get(AreaCategory, cat_id) or _404()
     # 先删再插，保证同步
     db.query(AreaCategoryMap).filter_by(category_id=cat_id).delete()
-    for sub_id in bind.sub_ids:
+    for sub_id in {canonical_sub_district_id(value) for value in bind.sub_ids}:
         db.add(AreaCategoryMap(category_id=cat_id, sub_district_id=sub_id))
     db.commit()
     return {"ok": True}
 
 @router.delete("/{cat_id}/subs/{sub_id}")
 def unbind_sub(cat_id: int, sub_id: int, db: Session = Depends(get_db)):
+    sub_id = canonical_sub_district_id(sub_id)
     db.query(AreaCategoryMap).filter_by(
         category_id=cat_id, sub_district_id=sub_id).delete()
     db.commit()

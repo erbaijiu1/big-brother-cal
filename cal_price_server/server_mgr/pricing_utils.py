@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 import config
+from server_mgr.customer_quote_utils import customer_service_notice
 from db.area_category_db_handle import get_sub_district_names_by_category_ids, get_sub_districts_by_category_id
 from db.channel_db_handle import get_channel_config_by_channel
 from db.db_models import PricingRule
@@ -12,6 +13,7 @@ from db.district_db_handle import get_districts_by_ids, get_district_name_by_id
 from db.pricing_rule_db_handle import get_pricing_rule_by_category_id
 from db.sub_district_db_handle import get_sub_district_names_by_ids, get_sub_district_name_by_sub_id
 from utils.character_utils import contains_chinese
+from utils.sub_district_compat import canonical_sub_district_id, canonical_sub_district_name, normalize_destination
 from utils.logger_config import logger
 
 
@@ -62,7 +64,10 @@ def calculate_range_fee(value: float, rules: List[Dict[str, Any]]):
                     v = 0.0
 
                 base = rule.get('base_fees', 0)
-                return round(base + v * rule['unit_price'], 2), rule
+                amount = round(base + v * rule['unit_price'], 2)
+                if rule.get('max_fee') is not None:
+                    amount = min(amount, float(rule['max_fee']))
+                return amount, rule
 
     return 0.0, None
 
@@ -162,6 +167,10 @@ def get_type_max_fee(price_rules: str, volume: float, weight: float, quantity: i
     if not cbm_unit_rules:
         weight = max(round(volume * 200, 2), weight)
 
+    # 渠道可按整公斤计费；先取实重/体积重较大值，再向上取整及匹配阶梯。
+    if any(rule.get('round_weight_up') is True for rule in kg_unit_rules):
+        weight = math.ceil(weight)
+
     kg_price, w_unit_rule = calculate_range_fee(weight, kg_unit_rules)
     cbm_price, v_unit_rule = calculate_range_fee(volume, cbm_unit_rules)
     pcs_price, pcs_unit_rule = calculate_range_fee(quantity, pcs_unit_rules)
@@ -203,6 +212,7 @@ def calculate_total_price(
     返回(total_amount, channel_config, details)
     details 含：unit_price、delivery_fee 以及命中的附加费明细
     """
+    extra_fee_data = normalize_destination(extra_fee_data)
     details: List[FeeDetail] = []
     try:
         unit_price_rules, delivery_fee_rules = get_region_rules(rule.region_rules, extra_fee_data)
@@ -244,6 +254,7 @@ def check_if_channel_filter(channel: str, context, weight: float, volume: float)
     return check_filter_rule_imp(channel_config.filter_rules, context, weight, volume)
 
 def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: float):
+    context = normalize_destination(context)
     if not filter_rules or len(filter_rules) <= 0:
         return False
 
@@ -257,16 +268,25 @@ def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: floa
         # 处理“区在列表里”
         if key == "sub_districts_in":
             sub_district = context.get('sub_district', '')
-            if contains_chinese(value):
-                sub_district = get_sub_district_name_by_sub_id(sub_district)
+            if not sub_district:
+                return False
+            if contains_chinese(str(value)) and not contains_chinese(str(sub_district)):
+                district_id = int(sub_district) if str(sub_district).isdigit() else sub_district
+                sub_district = get_sub_district_name_by_sub_id(district_id)
 
-            if sub_district and sub_district not in value:
+            allowed = value if isinstance(value, list) else str(value).replace('，', ',').split(',')
+            normalize = lambda name: canonical_sub_district_name(str(name).strip()).replace('島', '岛')
+            if normalize(sub_district) not in {normalize(name) for name in allowed}:
                 return False
 
         # 处理“重量区间”
         elif key == "kg_range":
             low, high = parse_range(filter_config['kg_range'])
             if weight < low or weight > high:
+                return False
+        elif key == "kg_gt":
+            # 禁收条件使用严格大于，30kg 本身仍可报价。
+            if weight <= float(value):
                 return False
         # 处理“必须是冷链”
         # elif key == "need_cold_chain":
@@ -314,14 +334,19 @@ def calculate_surcharge_with_breakdown_new(
     - combine: sum|max|first，针对“同 key”如何聚合
     返回：逐条命中的 FeeDetail（已按 combine 处理）
     """
+    context = normalize_destination(context)
     breakdown: list[FeeDetail] = []
     vol = float(context.get("volume", 0.0))
     kg  = float(context.get("weight", 0.0))
 
     cur_district     = context.get("district")
+    if str(cur_district).isdigit():
+        cur_district = int(cur_district)
     cur_district = get_district_name_by_id(cur_district)
 
     cur_sub_district = context.get("sub_district")
+    if str(cur_sub_district).isdigit():
+        cur_sub_district = int(cur_sub_district)
     cur_sub_district = get_sub_district_name_by_sub_id(cur_sub_district)
 
     # 命中按 key 分桶，最后按 combine 聚合
@@ -335,13 +360,20 @@ def calculate_surcharge_with_breakdown_new(
 
         # 1) 条件
         cond = rule.get("conditions") or {}
+        if cond.get("cargo_size"):
+            # 仅提供实重或体积时，按已知数据判断；大件条件任一满足即生效。
+            cargo_size = None
+            if kg > 0 or vol > 0:
+                cargo_size = "large" if kg > 40 or vol > 0.2 else "small"
+            if cond["cargo_size"] != cargo_size:
+                continue
         if not _in_range(vol, cond.get("volume_range")):
             continue
         if not _in_range(kg,  cond.get("weight_range")):
             continue
         ok = True
         for k, v in cond.items():
-            if k in ("volume_range", "weight_range"):
+            if k in ("volume_range", "weight_range", "cargo_size"):
                 continue
             if context.get(k) and len(context.get(k)) > 0 and context.get(k) != v:
                 ok = False
@@ -431,14 +463,22 @@ async def get_pricing_for_web_comm(data):
                 if rule.min_consumption is not None and total_price < rule.min_consumption:
                     total_price = rule.min_consumption
 
+                is_inner = bool(extra_fee_data.get('is_inner', False))
+                # 成本规则及渠道内部备注只供后台核价，对客仅返回已加价的费用金额。
+                visible_details = fee_details if is_inner else [
+                    {"name": fee.name, "cn_name": fee.cn_name, "amount": fee.amount}
+                    for fee in fee_details
+                ]
                 quote_list.append({
                     "channel": rule.channel,
                     "transport_method": rule.transport_method,
                     "warehouse": rule.warehouse,
                     "total_price": round(total_price, 2),
                     "rule_id": rule.id,
-                    "remark": channel_conf.remark if channel_conf else "",
-                    "fee_details": fee_details
+                    "remark": (
+                        (channel_conf.remark or "") if is_inner else customer_service_notice(channel_conf.customer_quote_config)
+                    ) if channel_conf else "",
+                    "fee_details": visible_details
                 })
                 logger.info(f"渠道 {rule.channel} 报价为 {total_price}, 费用详情:{fee_details}")
             except Exception as e:
@@ -453,6 +493,7 @@ async def get_pricing_for_web_comm(data):
 
 
 def get_region_rules(region_rules, extra_fee_data):
+    extra_fee_data = normalize_destination(extra_fee_data)
     district = extra_fee_data.get('district', '')
     sub_district = extra_fee_data.get('sub_district', '')
 
@@ -473,7 +514,7 @@ def get_region_rules(region_rules, extra_fee_data):
                         matched_any = True
                         break
                 elif r_type == "sub_district":
-                    if sub_district in r_ids:
+                    if sub_district in [canonical_sub_district_id(value) for value in r_ids]:
                         matched_any = True
                         break
                 elif r_type == "area_category":
@@ -493,7 +534,7 @@ def get_region_rules(region_rules, extra_fee_data):
 
             if rule.get("regionType") == "district" and district not in rule_ids:
                 continue
-            if rule.get("regionType") == "sub_district" and sub_district not in rule_ids:
+            if rule.get("regionType") == "sub_district" and sub_district not in [canonical_sub_district_id(value) for value in rule_ids]:
                 continue
             if rule.get("regionType") == "area_category" and not match_area_category(rule, sub_district):
                 continue
@@ -505,6 +546,7 @@ def get_region_rules(region_rules, extra_fee_data):
         return [], []
 
 def match_area_category(rule, sub_district):
+    sub_district = canonical_sub_district_id(sub_district)
     try:
         rule_ids_json = rule.get("regionIds")
         rule_ids = [int(x) for x in rule_ids_json]
@@ -518,7 +560,7 @@ def match_area_category(rule, sub_district):
         if not all_rule_subs_ids:
             return False
 
-        sub_district_ids = [item['sub_district_id'] for item in all_rule_subs_ids]
+        sub_district_ids = [canonical_sub_district_id(item['sub_district_id']) for item in all_rule_subs_ids]
         if sub_district in sub_district_ids:
             return True
 

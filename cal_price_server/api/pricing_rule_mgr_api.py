@@ -105,8 +105,8 @@ def recover_pricing(id: int, db: Session = Depends(get_db)):
     obj = db.query(PricingRule).filter(PricingRule.id == id).first()
     if not obj:
         raise HTTPException(404, "计费规则不存在")
-    if obj.status != 2:
-        return {"msg": "该计费规则未被删除，无需恢复"}
+    if obj.status not in (0, 2):
+        return {"msg": "该计费规则已启用，无需恢复"}
     obj.status = 1  # 恢复为正常
     db.commit()
     return {"msg": "已恢复该计费规则"}
