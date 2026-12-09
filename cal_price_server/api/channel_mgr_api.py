@@ -52,6 +52,7 @@ class SurchargeConditions(BaseModel):
     weight_range: Optional[str] = None
     vehicle: Optional[str] = None
     cargo_size: Optional[Literal["", "small", "large"]] = None
+    pricing_rule_ids: Optional[List[int]] = None  # 不填适用于全渠道；保留限定以免影响同渠道独立业务。
 
 class SurchargeScope(BaseModel):
     mode: Literal["area_category", "district", "sub_district"]

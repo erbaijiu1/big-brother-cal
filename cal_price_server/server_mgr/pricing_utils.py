@@ -13,6 +13,7 @@ from db.district_db_handle import get_districts_by_ids, get_district_name_by_id
 from db.pricing_rule_db_handle import get_pricing_rule_by_category_id
 from db.sub_district_db_handle import get_sub_district_names_by_ids, get_sub_district_name_by_sub_id
 from utils.character_utils import contains_chinese
+from utils.delivery_guard import requires_manual_delivery
 from utils.sub_district_compat import canonical_sub_district_id, canonical_sub_district_name, normalize_destination
 from utils.logger_config import logger
 
@@ -65,6 +66,13 @@ def calculate_range_fee(value: float, rules: List[Dict[str, Any]]):
 
                 base = rule.get('base_fees', 0)
                 amount = round(base + v * rule['unit_price'], 2)
+                # 此区间的成本保底，在选取KG/CBM较大金额及对客加价前执行。
+                # 没有min_fee的既有规则保持原计算方式。
+                if rule.get('min_fee') is not None:
+                    minimum = float(rule['min_fee'])
+                    if minimum < 0 or (rule.get('max_fee') is not None and minimum > float(rule['max_fee'])):
+                        raise ValueError('成本最低费用须非负且不能超过成本上限')
+                    amount = max(amount, minimum)
                 if rule.get('max_fee') is not None:
                     amount = min(amount, float(rule['max_fee']))
                 return amount, rule
@@ -237,7 +245,7 @@ def calculate_total_price(
         cfg_json = json.loads(channel_cfg.surcharge_rules or '{}')
         surcharge_list = cfg_json.get('surcharges', [])      # 新结构：数组
 
-        ctx = {**extra_fee_data, "weight": weight, "volume": volume}
+        ctx = {**extra_fee_data, "weight": weight, "volume": volume, "pricing_rule_id": rule.id}
         for fee in calculate_surcharge_with_breakdown_new(ctx, surcharge_list):
             details.append(fee)
 
@@ -265,8 +273,11 @@ def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: floa
         return False
 
     for key, value in filter_config.items():
+        if key == 'manual_delivery_guard':
+            if not requires_manual_delivery(context,value):
+                return False
         # 处理“区在列表里”
-        if key == "sub_districts_in":
+        elif key == "sub_districts_in":
             sub_district = context.get('sub_district', '')
             if not sub_district:
                 return False
@@ -301,7 +312,8 @@ def check_filter_rule_imp(filter_rules:str, context, weight: float, volume: floa
     # 所有过滤条件都通过才返回 True
     return True
 
-def check_if_channel_rule_filter(rule: PricingRule, context, weight, volume):
+def check_if_channel_rule_filter(rule: PricingRule, context, weight, volume, quantity=None):
+    context={**(context or {}),'_quote_quantity':quantity,'_quote_weight':weight,'_quote_volume':volume}
     if check_if_channel_filter(rule.channel, context, weight, volume):
         logger.info(f"Skipping rule {rule.channel} due to filters")
         return True
@@ -360,6 +372,10 @@ def calculate_surcharge_with_breakdown_new(
 
         # 1) 条件
         cond = rule.get("conditions") or {}
+        # 同一渠道可包含独立的大闸蟹等业务；附加费可限定到明确的报价规则。
+        if cond.get('pricing_rule_ids') is not None:
+            if str(context.get('pricing_rule_id')) not in {str(value) for value in cond['pricing_rule_ids']}:
+                continue
         if cond.get("cargo_size"):
             # 仅提供实重或体积时，按已知数据判断；大件条件任一满足即生效。
             cargo_size = None
@@ -373,7 +389,7 @@ def calculate_surcharge_with_breakdown_new(
             continue
         ok = True
         for k, v in cond.items():
-            if k in ("volume_range", "weight_range", "cargo_size"):
+            if k in ("volume_range", "weight_range", "cargo_size", "pricing_rule_ids"):
                 continue
             if context.get(k) and len(context.get(k)) > 0 and context.get(k) != v:
                 ok = False
@@ -453,7 +469,7 @@ async def get_pricing_for_web_comm(data):
 
         for rule in rules:
             try:
-                if check_if_channel_rule_filter(rule, extra_fee_data, weight, volume):
+                if check_if_channel_rule_filter(rule, extra_fee_data, weight, volume, quantity):
                     logger.info(f"跳过规则, 渠道: {rule.channel}, 规则ID: {rule.id}")
                     continue
 

@@ -157,6 +157,9 @@ const priceDesc = (r) => {
   if (r?.deduction_value !== undefined && r?.deduction_value !== '') {
     segs.push(`含 ${stripZeros(r.deduction_value)}${unit}`)
   }
+  if (r?.min_fee !== undefined && r?.min_fee !== '') {
+    segs.push(`成本最低 ${stripZeros(r.min_fee)} 元`)
+  }
   return segs.length ? segs.join('， ') : '-'
 }
 

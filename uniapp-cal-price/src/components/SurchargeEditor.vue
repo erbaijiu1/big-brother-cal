@@ -24,13 +24,14 @@
           <view class="rule-body">
             <view class="row"><text class="lbl">价格</text><text>¥{{ r.price }}</text></view>
             <view class="row"
-              v-if="r.conditions && (r.conditions.volume_range || r.conditions.weight_range || r.conditions.vehicle || r.conditions.cargo_size)">
+              v-if="r.conditions && (r.conditions.volume_range || r.conditions.weight_range || r.conditions.vehicle || r.conditions.cargo_size || r.conditions.pricing_rule_ids?.length)">
               <text class="lbl">条件</text>
               <text>
                 <template v-if="r.conditions.volume_range">体积: {{ r.conditions.volume_range }}；</template>
                 <template v-if="r.conditions.weight_range">重量: {{ r.conditions.weight_range }}；</template>
                 <template v-if="r.conditions.vehicle">车型: {{ r.conditions.vehicle }}；</template>
                 <template v-if="r.conditions.cargo_size">货物大小: {{ r.conditions.cargo_size === 'small' ? '小件' : '大件' }}；</template>
+                <template v-if="r.conditions.pricing_rule_ids?.length">仅限报价规则: {{ r.conditions.pricing_rule_ids.join('、') }}；</template>
               </text>
             </view>
             <view class="row"><text class="lbl">合并</text><text>{{ r.combine || 'sum' }}</text></view>
@@ -94,6 +95,9 @@
             </uni-forms-item>
 
             <!-- 条件(选填) —— 替换原来的 3 个 easyinput -->
+            <uni-forms-item v-if="ruleForm.conditions.pricing_rule_ids?.length" label="适用规则">
+              <text>仅限报价规则 {{ ruleForm.conditions.pricing_rule_ids.join('、') }}，保存时保留此限制。</text>
+            </uni-forms-item>
             <uni-forms-item label="货物大小">
               <picker :range="cargoSizeOptions" range-key="label" @change="onCargoSizeChange">
                 <view class="picker">{{ cargoSizeOptions.find(v => v.value === ruleForm.conditions.cargo_size)?.label || '不限' }}</view>

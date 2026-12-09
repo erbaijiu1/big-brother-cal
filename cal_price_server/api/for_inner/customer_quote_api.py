@@ -15,6 +15,7 @@ from server_mgr.customer_quote_utils import (
     customer_service_notice,
 )
 from server_mgr.pricing_utils import QuoteRequest, get_pricing_for_web_comm
+from utils.quote_categories import parent_category
 
 
 router = APIRouter(
@@ -92,12 +93,15 @@ async def calculate_customer_quote(data: QuoteRequest, db: Session = Depends(get
     category = db.query(GoodsClassification).filter(
         GoodsClassification.category_id == data.category_id
     ).first()
+    tier_category=category
+    if category and not parse_customer_price_tiers(category.customer_price_tiers):
+        tier_category=parent_category(db,category) or category
     customer_price_tiers = parse_customer_price_tiers(
-        category.customer_price_tiers if category else None
+        tier_category.customer_price_tiers if tier_category else None
     )
     price_tiers_updated_at = (
-        category.price_tiers_updated_at.replace(tzinfo=LOCAL_TIMEZONE).isoformat()
-        if category and category.price_tiers_updated_at
+        tier_category.price_tiers_updated_at.replace(tzinfo=LOCAL_TIMEZONE).isoformat()
+        if tier_category and tier_category.price_tiers_updated_at
         else None
     )
 

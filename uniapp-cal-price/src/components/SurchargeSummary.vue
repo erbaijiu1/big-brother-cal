@@ -82,6 +82,7 @@ const normalized = computed(() => {
     if (c.weight_range) condParts.push(`重量 ${c.weight_range}`)
     if (c.vehicle)      condParts.push(`车型 ${c.vehicle}`)
     if (c.cargo_size)   condParts.push(c.cargo_size === 'small' ? '小件' : '大件')
+    if (c.pricing_rule_ids?.length) condParts.push(`仅限报价规则 ${c.pricing_rule_ids.join('、')}`)
     return { ...r, conditionsText: condParts.join('，') }
   })
 })

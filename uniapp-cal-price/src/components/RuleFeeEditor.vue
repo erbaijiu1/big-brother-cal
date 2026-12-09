@@ -25,6 +25,7 @@
       <text class="col-prize">一口价(总价)</text>
       <text class="col-base">基础费(最低)</text>
       <text class="col-deduct">包多少({{ activeUnit }})</text>
+      <text class="col-floor">成本最低(元)</text>
       <text class="col-cap">成本上限(元)</text>
       <text class="col-step" v-if="activeUnit === 'PCS'">起订量</text>
       <text class="col-action"></text>
@@ -44,6 +45,7 @@
 
       <uni-easyinput class="col-base" type="number" v-model="r.base_fees" placeholder="可选" />
       <uni-easyinput class="col-deduct" type="number" v-model="r.deduction_value" placeholder="可选" />
+      <uni-easyinput class="col-floor" type="number" v-model="r.min_fee" placeholder="不保底" />
       <uni-easyinput class="col-cap" type="number" v-model="r.max_fee" placeholder="不封顶" />
       
       <!-- 起订量（仅件计费显示） -->
@@ -54,7 +56,7 @@
       </view>
     </view>
 
-    <text class="cap-hint">成本上限只限制该区间的成本费用，留空不封顶；对客加价另行计算。</text>
+    <text class="cap-hint">成本最低及上限只作用于当前费用项；留空不限制，对客加价另行计算。</text>
     <view class="add-row">
       <button size="mini" type="primary" plain @click="addRow">+ 添加区间</button>
     </view>
@@ -158,6 +160,7 @@ function isBlankRow(r) {
          isEmpty(r._prize) &&
          isEmpty(r.base_fees) &&
          isEmpty(r.deduction_value) &&
+         isEmpty(r.min_fee) &&
          (isEmpty(r._minimum_unit) || r._minimum_unit === '0' || r._minimum_unit === 0) &&
          (!r.range || r.range === '')
 }
@@ -189,6 +192,12 @@ function validateTierCoverageAndOverlap(group, unitLabel = 'KG') {
     // 至少有"单价"或"一口价"之一
     const hasUnitPrice = r.unit_price !== '' && !isNaN(Number(r.unit_price))
     const hasPrize     = r._prize     !== '' && !isNaN(Number(r._prize))
+    if (!isEmpty(r.min_fee)) {
+      const floor = Number(r.min_fee)
+      if (!Number.isFinite(floor) || floor < 0) issues.push(`${unitLabel} 第 ${i + 1} 行成本最低须为非负数字`)
+      if (hasPrize) issues.push(`${unitLabel} 第 ${i + 1} 行一口价无需再设置成本最低`)
+      if (!isEmpty(r.max_fee) && floor > Number(r.max_fee)) issues.push(`${unitLabel} 第 ${i + 1} 行成本最低不能超过上限`)
+    }
     if (!isEmpty(r.max_fee)) {
       const cap = Number(r.max_fee)
       if (!Number.isFinite(cap) || cap < 0) issues.push(`${unitLabel} 第 ${i + 1} 行成本上限须为非负数字`)
@@ -260,6 +269,7 @@ function ingest(arr) {
       deduction_value:  cleanNumForInput(firstNonNil(raw, 'deduction_value', 'deduct', 'deduction', '扣减')),
       round_weight_up: raw.round_weight_up === true,
       max_fee: cleanNumForInput(raw.max_fee),
+      min_fee: cleanNumForInput(raw.min_fee),
       _minimum_unit:  cleanNumForInput(firstNonNil(raw, 'minimum_unit', 'step_size', 'stepSize', '起订量', '计费步长')) || '0',
     })
   })
@@ -292,6 +302,7 @@ function emitOut() {
       const item = { range: rangeText, prize_type: unit }
       if (unit === 'KG' && r.round_weight_up) item.round_weight_up = true
       if (r.max_fee !== undefined && r.max_fee !== null && r.max_fee !== '') item.max_fee = Number(r.max_fee)
+      if (!isEmpty(r.min_fee)) item.min_fee = Number(r.min_fee)
       const prize = toNumOrBlank(r._prize)
       const up    = toNumOrBlank(r.unit_price)
       if (prize !== '') item.prize = prize
@@ -420,7 +431,7 @@ defineExpose({ save })
   text-align: center;
 }
 
-.col-cap { flex: 0 0 150rpx; text-align: center; }
+.col-cap, .col-floor { flex: 0 0 150rpx; text-align: center; }
 .cap-hint { font-size: 24rpx; color: #66776f; line-height: 1.5; }
 
 .col-action {
@@ -460,6 +471,7 @@ defineExpose({ save })
   .col-base,
   .col-deduct,
   .col-cap,
+  .col-floor,
   .col-step {
     flex: 1 1 calc(50% - 12rpx);
     min-width: 42%;

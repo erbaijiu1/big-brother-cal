@@ -45,3 +45,20 @@ test('negative caps and flat price combined with cap are rejected', () => {
   form.state.KG.rows[0]._prize = '100'
   assert.equal(form.save(true).ok, false)
 })
+
+test('cost floor is preserved on edit and can be cleared', () => {
+  const form = editor()
+  form.ingest([{range:'0-99999999',prize_type:'KG',unit_price:0.5,min_fee:80}])
+  assert.equal(form.state.KG.rows[0].min_fee,'80')
+  assert.equal(form.save(true).data[0].min_fee,80)
+  form.state.KG.rows[0].min_fee=''
+  assert.equal(Object.hasOwn(form.save(true).data[0],'min_fee'),false)
+})
+
+test('invalid floors and floor exceeding cap are rejected', () => {
+  const form=editor()
+  form.state.KG.rows[0].min_fee='-1'
+  assert.equal(form.save(true).ok,false)
+  form.state.KG.rows[0].min_fee='156'
+  assert.equal(form.save(true).ok,false)
+})

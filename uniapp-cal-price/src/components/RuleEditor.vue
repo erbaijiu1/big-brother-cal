@@ -29,7 +29,7 @@
           </picker>
         </uni-forms-item>
 
-        <uni-forms-item name="min_consumption" label="最低消费">
+        <uni-forms-item name="min_consumption" label="整票最低消费">
           <uni-easyinput type="number" v-model="form.min_consumption" placeholder="0 表示不限制" />
         </uni-forms-item>
 
@@ -356,6 +356,9 @@ const priceDesc = (r) => {
   }
   if (r?.deduction_value !== undefined && r?.deduction_value !== '') {
     segs.push(`含 ${stripZeros(r.deduction_value)}${unit}`)
+  }
+  if (r?.min_fee !== undefined && r?.min_fee !== '') {
+    segs.push(`成本最低 ${stripZeros(r.min_fee)} 元`)
   }
   return segs.length ? segs.join('， ') : '-'
 }
