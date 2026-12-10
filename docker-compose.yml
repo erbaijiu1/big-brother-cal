@@ -17,6 +17,7 @@ services:
       DB_NAME: ${CAL_PRICE_DB_NAME:-db_prize_cal}
       CUSTOMER_QUOTE_SERVICE_TOKEN: ${CUSTOMER_QUOTE_SERVICE_TOKEN}
     volumes:
+      - ./cal_price_server:/app:ro
       - ../../server_data/cal_price_server/logs:/app/logs
       - ./cal_price_server/tool/output:/app/tool/output
     healthcheck:
