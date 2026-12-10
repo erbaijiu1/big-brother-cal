@@ -20,10 +20,16 @@
   const status = document.getElementById('ads-preferences-status')
   const accept = document.getElementById('ads-consent-accept')
   const reject = document.getElementById('ads-consent-reject')
+  const toggle = document.getElementById('ads-settings-toggle')
+  let preferencesOpen = false
 
   function renderPreference() {
     if (!panel || !status || !accept || !reject) return
-    panel.hidden = !production
+    panel.hidden = !production || !preferencesOpen
+    if (toggle) {
+      toggle.hidden = !production
+      toggle.setAttribute('aria-expanded', String(production && preferencesOpen))
+    }
     status.textContent = consent === 'granted'
       ? '已允许广告衡量。您可以随时拒绝。'
       : consent === 'denied'
@@ -55,8 +61,10 @@
 
   function choose(value) {
     consent = value
+    preferencesOpen = false
     try { window.localStorage.setItem(STORAGE_KEY, value) } catch (_) {}
     renderPreference()
+    toggle?.focus()
     if (value === 'granted') {
       initialize()
     } else if (initialized) {
@@ -116,6 +124,10 @@
   window.logisticsAds = Object.freeze({ reportQuote, reportWebQuote, reportWhatsAppClick, reportChatStart })
   accept?.addEventListener('click', () => choose('granted'))
   reject?.addEventListener('click', () => choose('denied'))
+  toggle?.addEventListener('click', () => {
+    preferencesOpen = !preferencesOpen
+    renderPreference()
+  })
   renderPreference()
   initialize()
 })()

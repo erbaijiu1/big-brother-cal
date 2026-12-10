@@ -17,7 +17,8 @@ function setup(saved, hostname = 'www.yjhcai.cn') {
     getElementById(id) {
       if (!nodes.has(id)) nodes.set(id, {
         addEventListener(_, fn) { this.click = fn },
-        setAttribute() {}
+        setAttribute(name, value) { this[name] = value },
+        focus() {}
       })
       return nodes.get(id)
     },
@@ -37,6 +38,29 @@ test('no consent: no network tag and no conversion', () => {
   const t = setup(null)
   assert.equal(t.scripts.length, 0)
   assert.equal(t.window.logisticsAds.reportQuote(request, quotes), false)
+})
+test('preferences stay collapsed on every visit regardless of saved choice', () => {
+  for (const choice of [null, 'granted', 'denied']) {
+    const t = setup(choice)
+    assert.equal(t.nodes.get('ads-preferences').hidden, true)
+    assert.equal(t.nodes.get('ads-settings-toggle').hidden, false)
+    assert.equal(t.nodes.get('ads-settings-toggle')['aria-expanded'], 'false')
+  }
+})
+test('footer settings can reopen, choose and collapse without losing withdrawal access', () => {
+  const t = setup(null)
+  const toggle = t.nodes.get('ads-settings-toggle')
+  toggle.click()
+  assert.equal(t.nodes.get('ads-preferences').hidden, false)
+  assert.equal(toggle['aria-expanded'], 'true')
+  t.nodes.get('ads-consent-accept').click()
+  assert.equal(t.nodes.get('ads-preferences').hidden, true)
+  assert.equal(t.scripts.length, 1)
+  toggle.click()
+  assert.equal(t.nodes.get('ads-preferences').hidden, false)
+  t.nodes.get('ads-consent-reject').click()
+  assert.equal(t.nodes.get('ads-preferences').hidden, true)
+  assert.equal(t.reload(), true)
 })
 test('consent loads only one tag and reports valid quote once', () => {
   const t = setup(null)
