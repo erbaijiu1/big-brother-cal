@@ -20,7 +20,6 @@
   let sendingCount = 0
   let seenQuotes = new Set()
   let knownMessages = []
-  let manual = false
 
   function randomToken() {
     return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
@@ -29,7 +28,7 @@
     try { localStorage.setItem(STORAGE, JSON.stringify({token, seenQuotes: [...seenQuotes], expiresAt: Date.now() + SESSION_TTL})) } catch (_) {}
   }
   function setBusy() {
-    send.disabled = manual
+    send.disabled = false
     reset.disabled = false
   }
   async function request(route, body) {
@@ -74,8 +73,7 @@
       }
     }
     save()
-    manual = Boolean(data.manual_mode)
-    send.disabled = manual
+    send.disabled = false
     return data
   }
   async function poll(activeGeneration, track) {
@@ -89,16 +87,12 @@
         continue
       }
       if (!data) return
-      if (data.manual_mode) {
-        status.textContent = '此需求需要人工確認，請使用下方聯絡方式進一步查詢。'
-        return
-      }
       if (data.status === 'FAILED') {
         status.textContent = '暫時未能處理此查詢，請重試或使用自助報價。'
         return
       }
       if (!['PENDING','PROCESSING'].includes(data.status)) {
-        status.textContent = ''
+        status.textContent = data.handoff_required ? '優惠及特殊安排，請透過上方 WhatsApp 聯絡客服確認。' : ''
         return
       }
       status.textContent = '正在處理您的查詢…'
@@ -109,7 +103,7 @@
   form.addEventListener('submit', async event => {
     event.preventDefault()
     const content = input.value.trim()
-    if (!content || manual) return
+    if (!content) return
     token ||= randomToken()
     save()
     try { window.logisticsAds?.reportChatStart() } catch (_) {}
@@ -126,7 +120,7 @@
       if (current === generation) status.textContent = '查詢服務暫時不可用，請重試。'
     } finally {
       sendingCount--
-      if (current === generation) send.disabled = manual
+      if (current === generation) send.disabled = false
     }
   }
   function startMonitor(current, track) {
@@ -137,7 +131,7 @@
       })
       .finally(() => {
         if (monitorTask === task) monitorTask = null
-        if (current === generation && sendingCount === 0 && !manual && !monitorTask) {
+        if (current === generation && sendingCount === 0 && !monitorTask) {
           // A message can arrive as the previous monitor is completing.
           refresh(current, false).then(data => {
             if (data && ['PENDING', 'PROCESSING'].includes(data.status)) startMonitor(current, track)
@@ -150,7 +144,6 @@
     generation++
     token = null
     monitorTask = null
-    manual = false
     seenQuotes.clear()
     try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
     customerNo = null
