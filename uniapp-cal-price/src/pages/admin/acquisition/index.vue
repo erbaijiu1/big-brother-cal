@@ -77,20 +77,32 @@
 
       <view class="section quadrant-section">
         <view class="section-head">
-          <view><text class="section-index">01 / SIGNAL</text><text class="section-title">首单机会四象限</text></view>
-          <text class="section-note">中位数分界　横轴：历史首次客户数　纵轴：平均首单毛利润</text>
+          <view>
+            <text class="section-index">01 / SIGNAL</text>
+            <text class="section-title">{{ quadrantMode === 'ltv' ? '复购 × 单客价值四象限' : '首单机会四象限' }}</text>
+          </view>
+          <view class="quadrant-head-right">
+            <view class="quadrant-tabs">
+              <text class="quadrant-tab" :class="{ active: quadrantMode === 'ltv' }" @click="quadrantMode = 'ltv'">复购×单客价值</text>
+              <text class="quadrant-tab" :class="{ active: quadrantMode === 'first' }" @click="quadrantMode = 'first'">首单机会</text>
+            </view>
+            <text class="section-note">{{ quadrantMode === 'ltv' ? `中位数分界　横轴：${cohortDays}天复购率　纵轴：${cohortDays}天单客累计毛利(中位数)` : '中位数分界　横轴：历史首次客户数　纵轴：平均首单毛利润' }}</text>
+          </view>
         </view>
         <view class="quadrant">
           <view class="axis axis-x"></view><view class="axis axis-y"></view>
-          <text class="axis-cut axis-cut-x">新客中位 {{ numberLabel(newCustomerMedian) }}人</text>
-          <text class="axis-cut axis-cut-y">首单毛利中位 {{ money(firstProfitMedian) }}</text>
-          <text class="quad-label q1">高价值 / 多新客</text><text class="quad-label q2">高价值 / 少新客</text>
-          <text class="quad-label q3">低价值 / 少新客</text><text class="quad-label q4">低价值 / 多新客</text>
+          <text class="axis-cut axis-cut-x">{{ quadrantMode === 'ltv' ? `${cohortDays}天复购中位 ${percent(repurchaseMedian)}` : `新客中位 ${numberLabel(newCustomerMedian)}人` }}</text>
+          <text class="axis-cut axis-cut-y">{{ quadrantMode === 'ltv' ? `${cohortDays}天单客毛利中位 ${money(ltvMedian)}` : `首单毛利中位 ${money(firstProfitMedian)}` }}</text>
+          <text class="quad-label q1">{{ quadrantMode === 'ltv' ? '高复购 / 高价值 · 优先投广告' : '高价值 / 多新客' }}</text>
+          <text class="quad-label q2">{{ quadrantMode === 'ltv' ? '低复购 / 高价值 · 主攻SEO/控价投' : '高价值 / 少新客' }}</text>
+          <text class="quad-label q3">{{ quadrantMode === 'ltv' ? '低复购 / 低价值 · 暂不主动获客' : '低价值 / 少新客' }}</text>
+          <text class="quad-label q4">{{ quadrantMode === 'ltv' ? '高复购 / 低价值 · 适合SEO/裂变' : '低价值 / 多新客' }}</text>
           <view v-for="item in data.categories" :key="item.category" class="bubble" :class="statusClass(item.candidate_status)" :style="bubbleStyle(item)" @click="openDetail(item.category)">
-            <text>{{ item.category }}</text><small>{{ item.database_first_customer_count }}人</small>
+            <text>{{ item.category }}</text>
+            <small>{{ quadrantMode === 'ltv' ? percentOrDash(activeCohort(item)?.repurchase_rate_pct) : `${item.database_first_customer_count}人` }}</small>
           </view>
         </view>
-        <text class="chart-caption">分界采用当前筛选品类的中位数，极值只决定坐标边界；圆越大代表该品类毛利润越高。仅是历史表现，不代表广告平台上的获客难度。</text>
+        <text class="chart-caption">{{ quadrantMode === 'ltv' ? `分界采用当前筛选品类的中位数；当前统计窗自动匹配${cohortDays}天成熟新客，纵轴优先取单客累计毛利中位数（防大单拉偏），圆越大代表历史首次客户越多。` : '分界采用当前筛选品类的中位数，极值只决定坐标边界；圆越大代表该品类毛利润越高。仅是历史表现，不代表广告平台上的获客难度。' }}</text>
       </view>
 
       <view class="section candidate-section">
@@ -126,11 +138,11 @@
         <scroll-view scroll-x class="table-scroll">
           <view class="data-table">
             <view class="table-row table-header">
-              <text class="col category-col">品类</text><text class="col">票数</text><text class="col">毛利润</text><text class="col">利润覆盖</text><text class="col">历史首次客</text><text class="col">品类首次客</text><text class="col">首单均利</text><text class="col">负毛利</text><text class="col">30天复购</text><text class="col">90天复购</text>
+              <text class="col category-col">品类</text><text class="col">票数</text><text class="col">毛利润</text><text class="col">利润覆盖</text><text class="col">历史首次客</text><text class="col">品类首次客</text><text class="col">首单均利</text><text class="col">单均中位</text><text class="col">90天单客中位</text><text class="col">负毛利</text><text class="col">30天复购</text><text class="col">90天复购</text>
             </view>
             <view v-for="item in data.categories" :key="item.category" class="table-row" @click="openDetail(item.category)">
               <view class="col category-col"><text class="category-dot" :class="statusClass(item.candidate_status)"></text><strong>{{ item.category }}</strong></view>
-              <text class="col">{{ item.order_count }}</text><text class="col">{{ compactMoney(item.total_profit) }}</text><text class="col">{{ percent(item.profit_order_coverage_pct) }}</text><text class="col">{{ item.database_first_customer_count }}</text><text class="col">{{ item.category_first_customer_count }}</text><text class="col">{{ money(item.avg_database_first_order_profit) }}</text><text class="col">{{ percentOrDash(item.negative_profit_rate_pct) }}</text><text class="col">{{ percentOrDash(item.cohort_30.repurchase_rate_pct) }}</text><text class="col">{{ percentOrDash(item.cohort_90.repurchase_rate_pct) }}</text>
+              <text class="col">{{ item.order_count }}</text><text class="col">{{ compactMoney(item.total_profit) }}</text><text class="col">{{ percent(item.profit_order_coverage_pct) }}</text><text class="col">{{ item.database_first_customer_count }}</text><text class="col">{{ item.category_first_customer_count }}</text><text class="col">{{ money(item.avg_database_first_order_profit) }}</text><text class="col">{{ money(item.median_order_profit) }}</text><text class="col">{{ money(item.cohort_90?.median_cumulative_profit_per_customer) }}</text><text class="col">{{ percentOrDash(item.negative_profit_rate_pct) }}</text><text class="col">{{ percentOrDash(item.cohort_30.repurchase_rate_pct) }}</text><text class="col">{{ percentOrDash(item.cohort_90.repurchase_rate_pct) }}</text>
             </view>
           </view>
         </scroll-view>
@@ -191,6 +203,7 @@ const orderLoading = ref(false)
 const orderTitle = ref('订单明细')
 const orderResult = ref<any>({ total: 0, items: [] })
 const activeStatus = ref('值得测试')
+const quadrantMode = ref<'ltv' | 'first'>('ltv')
 const statusOrder = ['值得测试', '需要观察', '暂不建议投放']
 
 const groupedCandidates = computed(() => {
@@ -199,13 +212,41 @@ const groupedCandidates = computed(() => {
   return groups
 })
 
+const cohortDays = computed(() => {
+  const s = startDate.value || data.value?.period?.start_date
+  const e = endDate.value || data.value?.period?.end_date
+  if (!s || !e) return 90
+  const days = Math.round((new Date(`${e}T00:00:00`).getTime() - new Date(`${s}T00:00:00`).getTime()) / 86400000) + 1
+  return days <= 105 ? 30 : 90
+})
+
+function activeCohort(item: any) {
+  return cohortDays.value === 30 ? item.cohort_30 : item.cohort_90
+}
+
+function ltvProfit(item: any) {
+  const cohort = activeCohort(item)
+  const val = cohort?.median_cumulative_profit_per_customer ?? cohort?.cumulative_profit_per_customer ?? item.avg_database_first_order_profit ?? 0
+  return Math.max(Number(val) || 0, 0)
+}
+
 const newCustomerValues = computed(() => (data.value?.categories || []).map((item: any) => Number(item.database_first_customer_count) || 0))
 const firstProfitValues = computed(() => (data.value?.categories || []).map((item: any) => Math.max(Number(item.avg_database_first_order_profit) || 0, 0)))
+const repurchaseValues = computed(() => (data.value?.categories || []).map((item: any) => Math.max(Number(activeCohort(item)?.repurchase_rate_pct) || 0, 0)))
+const ltvValues = computed(() => (data.value?.categories || []).map((item: any) => ltvProfit(item)))
+
 const newCustomerMedian = computed(() => median(newCustomerValues.value))
 const firstProfitMedian = computed(() => median(firstProfitValues.value))
+const repurchaseMedian = computed(() => median(repurchaseValues.value))
+const ltvMedian = computed(() => median(ltvValues.value))
+
 const newCustomerExtent = computed(() => extent(newCustomerValues.value))
 const firstProfitExtent = computed(() => extent(firstProfitValues.value))
+const repurchaseExtent = computed(() => extent(repurchaseValues.value))
+const ltvExtent = computed(() => extent(ltvValues.value))
+
 const maxProfit = computed(() => Math.max(...(data.value?.categories || []).map((item: any) => Math.max(Number(item.total_profit) || 0, 0)), 1))
+const maxNewCustomers = computed(() => Math.max(...newCustomerValues.value, 1))
 
 function money(value: any) { return value === null || value === undefined ? '--' : `¥${Math.round(Number(value)).toLocaleString()}` }
 function compactMoney(value: any) { const n = Number(value) || 0; return Math.abs(n) >= 10000 ? `¥${(n / 10000).toFixed(1)}万` : money(n) }
@@ -249,6 +290,15 @@ function positionAroundMedian(value: number, midpoint: number, min: number, max:
 }
 
 function bubbleStyle(item: any) {
+  if (quadrantMode.value === 'ltv') {
+    const repurchase = Math.max(Number(activeCohort(item)?.repurchase_rate_pct) || 0, 0)
+    const ltv = ltvProfit(item)
+    const customers = Math.max(Number(item.database_first_customer_count) || 0, 0)
+    const x = positionAroundMedian(repurchase, repurchaseMedian.value, repurchaseExtent.value.min, repurchaseExtent.value.max)
+    const y = 100 - positionAroundMedian(ltv, ltvMedian.value, ltvExtent.value.min, ltvExtent.value.max)
+    const size = 72 + Math.sqrt(customers / maxNewCustomers.value) * 48
+    return { left: `${x}%`, top: `${y}%`, width: `${size}rpx`, height: `${size}rpx` }
+  }
   const customers = Number(item.database_first_customer_count) || 0
   const firstProfit = Math.max(Number(item.avg_database_first_order_profit) || 0, 0)
   const x = positionAroundMedian(customers, newCustomerMedian.value, newCustomerExtent.value.min, newCustomerExtent.value.max)
@@ -321,12 +371,16 @@ onShow(loadData)
 .period-line { display:flex; justify-content:space-between; margin:28rpx 4rpx 16rpx; color:#737b76; font-size:21rpx; }
 .metric-grid { display:flex; flex-wrap:wrap; gap:16rpx; }.metric-card { width:calc(50% - 8rpx); min-height:174rpx; padding:26rpx; background:var(--cream); border-top:5rpx solid #a9b7aa; box-sizing:border-box; box-shadow:0 12rpx 28rpx rgba(30,40,34,.05); }.metric-card.primary { background:#f8ddd4; border-color:var(--coral); }.quality-card { cursor:pointer; }.metric-label,.metric-foot { display:block; color:#667068; font-size:21rpx; }.metric-value { display:block; margin:17rpx 0 12rpx; font-family:Georgia,'Times New Roman',serif; font-size:42rpx; font-weight:700; }.metric-value small { margin-left:5rpx; font-family:inherit; font-size:22rpx; }
 .coverage-strip { justify-content:space-between; margin-top:18rpx; padding:22rpx; background:var(--ink); color:#fff; }.coverage-strip view { flex:1; text-align:center; border-right:1rpx solid rgba(255,255,255,.15); }.coverage-strip view:last-child { border:0; }.coverage-strip text { display:block; font-size:18rpx; color:rgba(255,255,255,.6); }.coverage-number { margin-bottom:6rpx; color:var(--lime)!important; font-family:Georgia,serif; font-size:27rpx!important; }
-.section { margin-top:24rpx; padding:32rpx 28rpx; background:var(--cream); box-shadow:0 14rpx 32rpx rgba(30,40,34,.05); }.section-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:25rpx; }.section-head view { display:flex; flex-direction:column; }.section-title { margin-top:7rpx; font-family:'Songti SC','STSong',serif; font-size:38rpx; font-weight:700; }.section-note { color:#8a918c; font-size:19rpx; }
+.section { margin-top:24rpx; padding:32rpx 28rpx; background:var(--cream); box-shadow:0 14rpx 32rpx rgba(30,40,34,.05); }.section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16rpx; flex-wrap:wrap; margin-bottom:25rpx; }.section-head > view { display:flex; flex-direction:column; }.section-title { margin-top:7rpx; font-family:'Songti SC','STSong',serif; font-size:38rpx; font-weight:700; }.section-note { color:#8a918c; font-size:19rpx; }
+.quadrant-head-right { align-items:flex-end; gap:10rpx; }
+.quadrant-tabs { display:flex; flex-direction:row!important; gap:8rpx; }
+.quadrant-tab { padding:8rpx 16rpx; border:1rpx solid #c9c0b0; color:#69706b; font-size:20rpx; cursor:pointer; }
+.quadrant-tab.active { color:#fff; background:var(--ink); border-color:var(--ink); }
 .quadrant { position:relative; height:480rpx; overflow:hidden; background:linear-gradient(90deg,rgba(237,101,71,.035) 50%,rgba(201,221,116,.08) 50%),linear-gradient(180deg,rgba(201,221,116,.08) 50%,transparent 50%); border:1rpx solid #d8d0c2; }.axis { position:absolute; background:#918f82; opacity:.5; }.axis-x { left:4%; right:4%; top:50%; height:1rpx; }.axis-y { top:5%; bottom:5%; left:50%; width:1rpx; }.axis-cut { position:absolute; z-index:1; padding:3rpx 8rpx; color:#74796f; background:rgba(255,250,240,.9); font-size:15rpx; line-height:1.4; }.axis-cut-x { top:12rpx; left:50%; transform:translateX(-50%); }.axis-cut-y { top:50%; left:12rpx; transform:translateY(-50%); }.quad-label { position:absolute; z-index:1; color:#9b9a8e; font-size:17rpx; }.q1{top:12rpx;right:16rpx}.q2{top:12rpx;left:16rpx}.q3{bottom:12rpx;left:16rpx}.q4{right:16rpx;bottom:12rpx}
 .bubble { position:absolute; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; transform:translate(-50%,-50%); border-radius:50%; color:#fff; font-size:19rpx; text-align:center; box-shadow:0 8rpx 20rpx rgba(21,35,28,.18); }.bubble small { margin-top:3rpx; font-size:15rpx; opacity:.75; }.bubble.test,.category-dot.test { background:#527b55; }.bubble.watch,.category-dot.watch { background:#c28a38; }.bubble.stop,.category-dot.stop { background:#a95648; }.chart-caption { display:block; margin-top:14rpx; color:#858b87; font-size:19rpx; }
 .status-tabs { margin-bottom:20rpx; }.status-tab { display:flex; gap:10rpx; padding:12rpx 18rpx; color:#69706b; background:#ece6da; font-size:21rpx; }.status-tab strong { font-family:Georgia,serif; }.status-tab.active.test { color:#fff; background:#527b55; }.status-tab.active.watch { color:#fff; background:#c28a38; }.status-tab.active.stop { color:#fff; background:#a95648; }
 .candidate-card { padding:22rpx 0; border-bottom:1rpx solid #ded8cc; }.candidate-main { display:flex; justify-content:space-between; align-items:flex-start; }.candidate-name { font-family:'Songti SC','STSong',serif; font-size:31rpx; font-weight:700; }.review-flag { margin-left:12rpx; padding:4rpx 8rpx; color:#8b6030; background:#f5e4c6; font-size:16rpx; }.candidate-profit { color:var(--coral); font-family:Georgia,serif; font-size:28rpx; font-weight:700; }.candidate-profit small { margin-left:4rpx; color:#7d847f; font-family:inherit; font-size:16rpx; }.evidence-row { flex-wrap:wrap; margin-top:14rpx; color:#5f6963; font-size:19rpx; }.evidence-row text { padding-right:12rpx; border-right:1rpx solid #ccc5b9; }.reason-row { display:flex; flex-wrap:wrap; gap:8rpx 15rpx; margin-top:12rpx; color:#8a8173; font-size:18rpx; }.empty-state { padding:45rpx 0; color:#999; text-align:center; }
-.table-scroll { width:100%; }.data-table { min-width:1720rpx; }.table-row { display:flex; min-height:76rpx; align-items:center; border-bottom:1rpx solid #ddd6c9; font-size:20rpx; }.table-header { min-height:64rpx; color:#727a75; background:#ece7dc; font-weight:700; }.col { flex:none; width:155rpx; padding:0 12rpx; box-sizing:border-box; }.category-col { display:flex; align-items:center; width:190rpx; }.category-dot { display:inline-block; width:13rpx; height:13rpx; margin-right:10rpx; border-radius:50%; }
+.table-scroll { width:100%; }.data-table { min-width:2050rpx; }.table-row { display:flex; min-height:76rpx; align-items:center; border-bottom:1rpx solid #ddd6c9; font-size:20rpx; }.table-header { min-height:64rpx; color:#727a75; background:#ece7dc; font-weight:700; }.col { flex:none; width:155rpx; padding:0 12rpx; box-sizing:border-box; }.category-col { display:flex; align-items:center; width:190rpx; }.category-dot { display:inline-block; width:13rpx; height:13rpx; margin-right:10rpx; border-radius:50%; }
 .drawer-mask { position:fixed; z-index:20; inset:0; background:rgba(10,18,14,.48); }.quality-drawer,.order-drawer { position:absolute; top:0; right:0; bottom:0; width:82%; max-width:680rpx; padding:36rpx; overflow-y:auto; background:#f9f3e7; box-sizing:border-box; box-shadow:-20rpx 0 50rpx rgba(0,0,0,.18); }.order-drawer{max-width:900rpx}.drawer-head { display:flex; justify-content:space-between; align-items:flex-start; }.drawer-head view { display:flex; flex-direction:column; }.drawer-title { margin-top:10rpx; font-family:'Songti SC','STSong',serif; font-size:38rpx; font-weight:700; }.drawer-sub{display:block;margin-top:12rpx;color:#7c847f;font-size:19rpx}.close { font-size:48rpx; line-height:1; }.quality-list { margin-top:25rpx; }.quality-row { display:grid; grid-template-columns:1fr auto; gap:8rpx; padding:20rpx 0; border-bottom:1rpx solid #d9d1c3; }.quality-row strong { color:#416846; font-family:Georgia,serif; font-size:28rpx; }.quality-row small { grid-column:1 / 3; color:#7b827d; font-size:18rpx; }.quality-row.warning strong { color:#b26f35; }.history-note { margin-top:24rpx; padding:20rpx; color:#5c5549; background:#eee2cb; font-size:20rpx; line-height:1.6; }.order-loading{padding:70rpx 0;color:#777;text-align:center}.order-list{margin-top:22rpx}.order-row{padding:20rpx 0;border-bottom:1rpx solid #d9d1c3}.order-main,.order-money{display:flex;justify-content:space-between;gap:12rpx}.order-main strong{font-family:Georgia,serif}.order-main text,.order-customer{color:#737c76;font-size:18rpx}.order-tags{display:flex;flex-wrap:wrap;gap:8rpx;margin:12rpx 0}.order-tags text{padding:5rpx 9rpx;background:#e9e1d4;font-size:17rpx}.order-money{font-size:18rpx}.order-money strong{color:#47724c}.order-money strong.negative{color:#b24f42}.order-customer{display:block;margin-top:9rpx}
 @keyframes pulse { 50% { opacity:.3; transform:scale(.7); } }
 @media (min-width:900px) { .opportunity-page{padding:42px 6vw}.hero{padding:50px 54px}.metric-card{width:calc(25% - 12rpx)}.quadrant{height:560px}.quality-drawer{width:520px}.section{padding:38px}.hero-title{font-size:58px} }

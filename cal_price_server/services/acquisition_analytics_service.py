@@ -135,6 +135,7 @@ def _cohort_metrics(
     repurchased = 0
     same_category_repurchased = 0
     cumulative_profit = 0.0
+    covered_customer_profits: list[float] = []
     profit_covered_orders = 0
     total_window_orders = 0
 
@@ -151,7 +152,10 @@ def _cohort_metrics(
             repurchased += 1
         if any(order["category"] == first["category"] for order in follow_ups):
             same_category_repurchased += 1
-        cumulative_profit += _sum_profit(window_orders)
+        customer_profit = _sum_profit(window_orders)
+        cumulative_profit += customer_profit
+        if any(order["gross_profit"] is not None for order in window_orders):
+            covered_customer_profits.append(customer_profit)
         profit_covered_orders += sum(order["gross_profit"] is not None for order in window_orders)
         total_window_orders += len(window_orders)
 
@@ -162,6 +166,7 @@ def _cohort_metrics(
         "repurchase_rate_pct": _pct(repurchased, len(mature)),
         "same_category_repurchase_rate_pct": _pct(same_category_repurchased, len(mature)),
         "cumulative_profit_per_customer": _round(cumulative_profit / len(mature)) if mature else None,
+        "median_cumulative_profit_per_customer": _round(median(covered_customer_profits)) if covered_customer_profits else None,
         "profit_order_coverage_pct": _pct(profit_covered_orders, total_window_orders),
         "sample_sufficient": len(mature) >= 5,
     }

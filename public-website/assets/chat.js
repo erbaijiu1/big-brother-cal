@@ -7,10 +7,12 @@
   const reset = document.getElementById('web-chat-reset')
   const messages = document.getElementById('web-chat-messages')
   const status = document.getElementById('web-chat-status')
+  const intro = document.getElementById('web-chat-intro')
   const STORAGE = 'logistics_web_chat_v1'
   const SESSION_TTL = 30 * 24 * 60 * 60 * 1000
   const quotePanel = document.createElement('div')
   quotePanel.id = 'web-chat-quotes'
+  quotePanel.hidden = true
   messages.after(quotePanel)
   let customerNo = null
   window.logisticsHandoff.renderChatHandoff(quotePanel, [], null)
@@ -20,6 +22,13 @@
   let sendingCount = 0
   let seenQuotes = new Set()
   let knownMessages = []
+
+  function resizeInput() {
+    input.style.height = 'auto'
+    input.style.height = Math.min(input.scrollHeight, 144) + 'px'
+  }
+  input.addEventListener('input', resizeInput)
+  resizeInput()
 
   function randomToken() {
     return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
@@ -53,6 +62,7 @@
       messages.append(node)
     }
     knownMessages = history
+    intro.hidden = history.length > 0
     messages.scrollTop = messages.scrollHeight
   }
   async function refresh(activeGeneration, track) {
@@ -61,6 +71,9 @@
     render(data.messages || [])
     customerNo = data.customer_no || null
     window.logisticsHandoff.renderChatHandoff(quotePanel, data.quotes || [], customerNo)
+    const hasQuote = (data.quotes?.[0]?.options || []).some(option => Number(option.total_price) > 0)
+    const mentionsWhatsApp = knownMessages.some(message => message.role === 'assistant' && /WhatsApp/i.test(message.content))
+    quotePanel.hidden = !(hasQuote || data.handoff_required || mentionsWhatsApp)
     const floating = document.getElementById('wa-contact-float')
     if (floating && customerNo) floating.href = window.logisticsHandoff.contact(customerNo).href
     for (const id of data.quote_ids || []) {
@@ -92,10 +105,10 @@
         return
       }
       if (!['PENDING','PROCESSING'].includes(data.status)) {
-        status.textContent = data.handoff_required ? '優惠及特殊安排，請透過上方 WhatsApp 聯絡客服確認。' : ''
+        status.textContent = ''
         return
       }
-      status.textContent = '正在處理您的查詢…'
+      status.textContent = '收到您的需求了，正在幫您仔細查看…'
       await new Promise(resolve => setTimeout(resolve, 2000))
     }
     status.textContent = '處理時間較長，重新整理本頁可查看回覆。'
@@ -108,6 +121,7 @@
     save()
     try { window.logisticsAds?.reportChatStart() } catch (_) {}
     input.value = ''
+    resizeInput()
     sendMessage(content, crypto.randomUUID(), generation)
   })
   async function sendMessage(content, requestId, current) {
@@ -148,11 +162,14 @@
     try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
     customerNo = null
     window.logisticsHandoff.renderChatHandoff(quotePanel, [], null)
+    quotePanel.hidden = true
     const floating = document.getElementById('wa-contact-float')
     if (floating) floating.href = window.logisticsHandoff.contact(null).href
     render([])
     status.textContent = ''
     input.value = ''
+    resizeInput()
+    input.focus()
     setBusy(false)
   })
   try {

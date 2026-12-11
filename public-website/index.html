@@ -9,7 +9,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css?v=1.3.4">
   <link rel="stylesheet" href="/assets/tracking.css?v=1.3.3">
-  <link rel="stylesheet" href="/assets/chat.css?v=1.3">
+  <link rel="stylesheet" href="/assets/chat.css?v=1.4.0">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -32,23 +32,23 @@
   </script>
 </head>
 <body class="home-page">
-  <a class="skip-link" href="#quote">跳到在线报价</a>
+  <a class="skip-link" href="#quote">跳到在線報價</a>
 
   <header class="site-header">
-    <a class="brand" href="/" aria-label="大哥中港物流首页">
+    <a class="brand" href="/" aria-label="大哥中港物流首頁">
       <span class="brand-mark" aria-hidden="true">中港</span>
       <span class="brand-copy">
         <strong>大哥中港物流</strong>
         <small>LOGISTICS · CN / HK</small>
       </span>
     </a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="#services">服务</a>
-      <a href="#quote">在线报价</a>
-      <a href="#company">企业信息</a>
-      <a href="#contact">联系我们</a>
+    <nav class="site-nav" aria-label="主導航">
+      <a href="#services">服務</a>
+      <a href="#quote">在線報價</a>
+      <a href="#company">企業資訊</a>
+      <a href="#contact">聯絡我們</a>
     </nav>
-    <a class="header-cta" href="#quote">立即试算</a>
+    <a class="header-cta" href="#quote">我要查運費</a>
   </header>
 
   <main>
@@ -57,92 +57,103 @@
       <div class="hero-copy">
         <div class="hero-kicker">
           <p class="eyebrow">MAINLAND CHINA → HONG KONG</p>
-          <span>企业主体已公示</span>
+          <span>企業主體已公示</span>
         </div>
         <h1 id="hero-title">大陸貨物運香港，<br><em>要幾錢？</em></h1>
-        <p class="hero-lead">直接告訴我們您的貨物及運輸需求，查詢中港物流參考報價。無需註冊。</p>
-        <a class="button button-primary" href="#web-chat">開始詢價</a>
+        <p class="hero-lead">直接告訴我們您的貨物及運輸需求，即時查詢中港物流參考運費，無需註冊。</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#quote">在线获取参考报价</a>
-          <a class="button button-ghost" href="#contact">联系企业客服</a>
+          <a class="button button-primary" href="#web-chat">開始詢價</a>
+          <a class="button button-ghost" href="#quote">自己填表算運費</a>
+          <a class="button button-ghost" href="#contact">聯絡客服</a>
         </div>
-        <p class="hero-note">无需注册或登录 · 报价结果仅作参考 · 实际承运与价格以客服确认货物资料后为准</p>
-        <div class="hero-proof" aria-label="官网服务特点">
-          <div><strong>3</strong><span>步完成<br>在线试算</span></div>
-          <div><strong>24/7</strong><span>报价工具<br>开放访问</span></div>
-          <div><strong>CN→HK</strong><span>大陆至香港<br>路线服务</span></div>
+        <p class="hero-note">無需註冊或登入 · 報價結果僅作參考 · 實際承運與價格以客服確認貨物資料後為準</p>
+        <div class="hero-proof" aria-label="官網服務特點">
+          <div><strong>3</strong><span>步完成<br>在線查運費</span></div>
+          <div><strong>24/7</strong><span>報價工具<br>全天開放</span></div>
+          <div><strong>CN→HK</strong><span>大陸至香港<br>專線服務</span></div>
         </div>
       </div>
-      <section id="web-chat" class="web-chat" aria-labelledby="web-chat-title">
-        <h2 id="web-chat-title">物流詢價助手</h2>
-        <p class="web-chat-intro">例如：我在淘寶買了一張梳化，想運到香港觀塘，運費幾錢？</p>
-        <div id="web-chat-messages" class="web-chat-messages" role="log" aria-live="polite"></div>
-        <p id="web-chat-status" role="status"></p>
-        <form id="web-chat-form">
-          <label for="web-chat-input">您的運輸需求</label>
-          <textarea id="web-chat-input" maxlength="1500" rows="3" required placeholder="請輸入貨物名稱、重量、體積或香港收貨地區"></textarea>
-          <p class="web-chat-privacy">對話將用於詢價服務並保存，詳見<a href="/privacy/#web-chat-privacy" target="_blank" rel="noopener">私隱說明</a>。</p>
-          <button class="button button-primary" id="web-chat-send" type="submit">發送查詢</button>
-          <button class="web-chat-reset" id="web-chat-reset" type="button">新對話</button>
-        </form>
-        <p class="web-chat-note">詢價助手提供詢價支援，回覆及運費僅供參考，不代表承運承諾。請勿輸入身份證、付款資料或完整住址。</p>
-        <a href="#quote">使用自助報價工具 →</a>
-      </section>
-      <aside class="route-card web-route-secondary" aria-label="服务路线">
+      <div class="web-chat-column">
+        <section id="web-chat" class="web-chat" aria-labelledby="web-chat-title">
+          <div class="web-chat-header">
+            <h2 id="web-chat-title">物流詢價助手</h2>
+            <button class="web-chat-reset" id="web-chat-reset" type="button">新對話</button>
+          </div>
+          <p id="web-chat-intro" class="web-chat-intro">例如：我在淘寶買了一張梳化，想運到香港觀塘，運費幾錢？</p>
+          <div id="web-chat-messages" class="web-chat-messages" role="log" aria-live="polite"></div>
+          <p id="web-chat-status" role="status"></p>
+          <form id="web-chat-form">
+            <label class="web-chat-input-label" for="web-chat-input">您的運輸需求</label>
+            <div class="web-chat-composer">
+              <textarea id="web-chat-input" maxlength="1500" rows="1" required placeholder="說說您要運什麼貨、多重、送到香港哪區…"></textarea>
+              <button class="web-chat-send" id="web-chat-send" type="submit" aria-label="發送訊息">發送</button>
+            </div>
+          </form>
+          <div class="web-chat-footer">
+            <p class="web-chat-privacy">對話將用於詢價服務並保存，詳見<a href="/privacy/#web-chat-privacy" target="_blank" rel="noopener">私隱說明</a>。</p>
+            <details class="web-chat-help">
+              <summary>服務說明</summary>
+              <p class="web-chat-note">詢價助手提供詢價支援，回覆及運費僅供參考，不代表承運承諾。請勿輸入身份證、付款資料或完整住址。</p>
+            </details>
+          </div>
+        </section>
+        <p class="web-chat-alternative"><a href="#quote">不想打字？直接填表算運費 →</a></p>
+      </div>
+      <aside class="route-card web-route-secondary" aria-label="服務路線">
         <div class="manifest-stamp" aria-hidden="true">DG<br>LOGISTICS</div>
         <div class="route-card-top">
           <span>ROUTE MANIFEST · 001</span>
-          <span class="status-dot">服务中</span>
+          <span class="status-dot">服務中</span>
         </div>
         <div class="route-city">
           <span class="city-code">CN</span>
-          <div><strong>中国大陆</strong><small>货物交仓 / 路线咨询</small></div>
+          <div><strong>中國大陸</strong><small>貨物交倉 / 路線諮詢</small></div>
         </div>
-        <div class="route-line"><span></span><b>跨境运输</b><span></span></div>
+        <div class="route-line"><span></span><b>跨境運輸</b><span></span></div>
         <div class="route-city">
           <span class="city-code accent">HK</span>
-          <div><strong>中国香港</strong><small>地区派送 / 上楼服务咨询</small></div>
+          <div><strong>中國香港</strong><small>地區派送 / 上樓服務諮詢</small></div>
         </div>
         <dl class="route-facts">
-          <div><dt>计价依据</dt><dd>重量 / 体积 / 件数 / 地区</dd></div>
-          <div><dt>常见品类</dt><dd>普货 · 食品 · 生鲜 · 冷链</dd></div>
+          <div><dt>計價依據</dt><dd>重量 / 體積 / 件數 / 地區</dd></div>
+          <div><dt>常見品類</dt><dd>普貨 · 食品 · 生鮮 · 冷鏈</dd></div>
         </dl>
         <div class="manifest-code" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </aside>
     </section>
 
-    <section class="trust-rail" aria-label="网站可信信息">
-      <div><span>01</span><strong>企业主体公开</strong><small>名称、地址与信用代码可查阅</small></div>
-      <div><span>02</span><strong>报价无需登录</strong><small>不要求姓名、电话或账户资料</small></div>
-      <div><span>03</span><strong>规则实时试算</strong><small>按品类、重量与香港地区计算</small></div>
-      <div><span>04</span><strong>隐私入口清晰</strong><small>政策、条款与删除说明公开</small></div>
+    <section class="trust-rail" aria-label="網站可信資訊">
+      <div><span>01</span><strong>企業主體公開</strong><small>名稱、地址與信用代碼可查閱</small></div>
+      <div><span>02</span><strong>查價無需登入</strong><small>不要求姓名、電話或帳戶資料</small></div>
+      <div><span>03</span><strong>規則即時算運費</strong><small>按品類、重量與香港地區計算</small></div>
+      <div><span>04</span><strong>私隱入口清晰</strong><small>政策、條款與刪除說明公開</small></div>
     </section>
 
     <section id="services" class="section services" aria-labelledby="services-title" data-reveal>
       <div class="section-heading" data-reveal>
         <p class="eyebrow dark">WHAT WE DO</p>
-        <h2 id="services-title">从货物信息到香港派送，<br>每一步都有清晰依据。</h2>
-        <p>不同品类、重量、体积和香港收货地区可能适用不同渠道。在线试算帮助您先了解费用区间，再由客服核实特殊要求。</p>
+        <h2 id="services-title">從貨物資訊到香港派送，<br>每一步都有清晰依據。</h2>
+        <p>不同品類、重量、體積和香港收貨地區可能適用不同渠道。在線查運費幫助您先了解費用區間，再由客服核實特殊要求。</p>
       </div>
       <div class="service-list" data-reveal>
         <article class="service-card featured">
           <span class="service-index">01</span>
           <span class="service-glyph" aria-hidden="true">↗</span>
-          <h3>大陆至香港运输</h3>
-          <p>根据货物品类和计费重量匹配可用运输渠道，提供可解释的费用明细。</p>
-          <span class="service-tag">核心路线</span>
+          <h3>大陸至香港運輸</h3>
+          <p>根據貨物品類和計費重量匹配可用運輸渠道，提供可解釋的費用明細。</p>
+          <span class="service-tag">核心路線</span>
         </article>
         <article class="service-card">
           <span class="service-index">02</span>
           <span class="service-glyph" aria-hidden="true">❄</span>
-          <h3>冷链与生鲜咨询</h3>
-          <p>针对生鲜肉类、冷链食品等场景，按实际品类、重量与渠道规则试算。</p>
+          <h3>冷鏈與生鮮諮詢</h3>
+          <p>針對生鮮肉類、冷鏈食品等場景，按實際品類、重量與渠道規則計算運費。</p>
         </article>
         <article class="service-card">
           <span class="service-index">03</span>
           <span class="service-glyph" aria-hidden="true">⌂</span>
-          <h3>香港地区派送</h3>
-          <p>结合行政区、分区、偏远地区及上楼需求，计算适用的派送附加费用。</p>
+          <h3>香港地區派送</h3>
+          <p>結合行政區、分區、偏遠地區及上樓需求，計算適用的派送附加費用。</p>
         </article>
       </div>
     </section>
@@ -150,92 +161,92 @@
     <section id="quote" class="quote-section" aria-labelledby="quote-title">
       <div class="quote-intro" data-reveal>
         <p class="eyebrow">LIVE QUOTE</p>
-        <h2 id="quote-title">在线物流报价</h2>
-        <p>填写货物基本资料，系统将按照当前有效的运输和派送规则给出参考方案。</p>
+        <h2 id="quote-title">在線物流報價</h2>
+        <p>填寫貨物基本資料，系統將按照當前有效的運輸和派送規則為您算出參考運費。</p>
         <ol class="quote-steps">
-          <li><span>1</span>填写品类与货物尺寸</li>
-          <li><span>2</span>选择香港收货地区</li>
-          <li><span>3</span>查看参考价格与费用明细</li>
+          <li><span>1</span>填寫品類與貨物尺寸</li>
+          <li><span>2</span>選擇香港收貨地區</li>
+          <li><span>3</span>查看參考運費與明細</li>
         </ol>
         <div class="privacy-inline">
-          <strong>隐私提示</strong>
-          <p>试算不要求填写姓名或电话。提交即表示您已阅读<a href="/privacy/">隐私政策</a>。</p>
+          <strong>私隱提示</strong>
+          <p>查價不要求填寫姓名或電話。提交即表示您已閱讀<a href="/privacy/">私隱政策</a>。</p>
         </div>
       </div>
 
       <div class="quote-panel" data-reveal>
         <div class="panel-corner" aria-hidden="true">QUOTE<br>CALCULATOR</div>
-        <div id="api-status" class="api-status" role="status">正在连接报价服务…</div>
+        <div id="api-status" class="api-status" role="status">正在連接報價服務…</div>
         <form id="quote-form" novalidate>
           <div class="field-grid two">
             <label class="field">
-              <span>货物分类 <b>*</b></span>
+              <span>貨物分類 <b>*</b></span>
               <select id="category" required disabled>
-                <option value="">正在加载分类…</option>
+                <option value="">正在加載分類…</option>
               </select>
-              <small id="category-description">请选择最接近的货物分类</small>
+              <small id="category-description">請選擇最接近的貨物分類</small>
             </label>
             <label class="field">
-              <span>货物件数</span>
+              <span>貨物件數</span>
               <input id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric">
-              <small>多件货物请填写总件数</small>
+              <small>多件貨物請填寫總件數</small>
             </label>
           </div>
 
           <div class="field-grid three">
             <label class="field">
-              <span>实重（kg）</span>
+              <span>實重（kg）</span>
               <input id="weight" type="number" min="0" step="0.01" placeholder="例如 120" inputmode="decimal">
             </label>
             <label class="field">
-              <span>长（cm）</span>
-              <input id="length" type="number" min="0" step="0.1" placeholder="选填" inputmode="decimal">
+              <span>長（cm）</span>
+              <input id="length" type="number" min="0" step="0.1" placeholder="選填" inputmode="decimal">
             </label>
             <label class="field">
-              <span>宽（cm）</span>
-              <input id="width" type="number" min="0" step="0.1" placeholder="选填" inputmode="decimal">
+              <span>寬（cm）</span>
+              <input id="width" type="number" min="0" step="0.1" placeholder="選填" inputmode="decimal">
             </label>
             <label class="field">
               <span>高（cm）</span>
-              <input id="height" type="number" min="0" step="0.1" placeholder="选填" inputmode="decimal">
+              <input id="height" type="number" min="0" step="0.1" placeholder="選填" inputmode="decimal">
             </label>
             <label class="field field-wide">
-              <span>体积（m³）</span>
-              <input id="volume" type="number" min="0" step="0.000001" placeholder="可直接填写，或由长宽高自动计算" inputmode="decimal">
-              <small id="charge-weight-tip">实重或体积至少填写一项；体积重按体积 × 200 参考计算</small>
+              <span>體積（m³）</span>
+              <input id="volume" type="number" min="0" step="0.000001" placeholder="可直接填寫，或由長寬高自動計算" inputmode="decimal">
+              <small id="charge-weight-tip">實重或體積至少填寫一項；體積重按體積 × 200 參考計算</small>
             </label>
           </div>
 
           <div class="field-grid two">
             <label class="field">
-              <span>香港行政区 <b>*</b></span>
+              <span>香港行政區 <b>*</b></span>
               <select id="district" required disabled>
-                <option value="">正在加载地区…</option>
+                <option value="">正在加載地區…</option>
               </select>
             </label>
             <label class="field">
-              <span>分区 / 地段</span>
+              <span>分區 / 地段</span>
               <select id="sub-district" disabled>
-                <option value="">请先选择行政区</option>
+                <option value="">請先選擇行政區</option>
               </select>
               <small id="remote-tip"></small>
             </label>
           </div>
 
           <fieldset class="choice-field">
-            <legend>是否需要上楼</legend>
+            <legend>是否需要上樓</legend>
             <label><input type="radio" name="upstairs" value="0" checked> 不需要</label>
             <label><input type="radio" name="upstairs" value="1"> 需要</label>
           </fieldset>
 
           <div id="upstairs-options" class="upstairs-options" hidden>
             <fieldset class="choice-field">
-              <legend>现场是否有电梯</legend>
+              <legend>現場是否有電梯</legend>
               <label><input type="radio" name="elevator" value="1"> 有</label>
-              <label><input type="radio" name="elevator" value="0" checked> 无</label>
+              <label><input type="radio" name="elevator" value="0" checked> 無</label>
             </fieldset>
             <fieldset class="choice-field">
-              <legend>是否需要搬楼梯</legend>
+              <legend>是否需要搬樓梯</legend>
               <label><input type="radio" name="stairs" value="1"> 需要</label>
               <label><input type="radio" name="stairs" value="0" checked> 不需要</label>
             </fieldset>
@@ -243,17 +254,17 @@
 
           <p id="form-error" class="form-error" role="alert" hidden></p>
           <button id="quote-submit" class="button button-submit" type="submit" disabled>
-            <span>获取参考报价</span><i aria-hidden="true">→</i>
+            <span>幫我算運費</span><i aria-hidden="true">→</i>
           </button>
         </form>
 
         <section id="quote-results" class="quote-results" aria-live="polite" hidden>
           <div class="results-heading">
-            <div><small>CALCULATION RESULT</small><h3>参考报价方案</h3></div>
-            <button id="close-results" type="button" aria-label="关闭报价结果">×</button>
+            <div><small>CALCULATION RESULT</small><h3>參考報價方案</h3></div>
+            <button id="close-results" type="button" aria-label="關閉報價結果">×</button>
           </div>
           <div id="result-list"></div>
-          <p class="result-disclaimer">报价为系统根据当前规则生成的参考结果，不构成最终承运承诺。特殊货物、清关、等待、上楼及现场条件等费用请向客服确认。</p>
+          <p class="result-disclaimer">報價為系統根據當前規則生成的參考結果，不構成最終承運承諾。特殊貨物、清關、等待、上樓及現場條件等費用請向客服確認。</p>
         </section>
       </div>
     </section>
@@ -261,30 +272,30 @@
     <section id="company" class="section company-section" aria-labelledby="company-title">
       <div class="company-statement" data-reveal>
         <p class="eyebrow dark">ABOUT US</p>
-        <h2 id="company-title">关于我们</h2>
-        <p>提供大陆至香港物流询价与运输服务。<br>本网站及在线报价服务由深圳市大哥物流有限公司运营。</p>
+        <h2 id="company-title">關於我們</h2>
+        <p>提供大陸至香港物流詢價與運輸服務。<br>本網站及在線報價服務由深圳市大哥物流有限公司營運。</p>
       </div>
       <dl class="company-data" data-reveal>
-        <div><dt>企业名称</dt><dd>深圳市大哥物流有限公司</dd></div>
-        <div><dt>注册地址</dt><dd>深圳市龙岗区平湖街道力昌社区平龙东路501、101</dd></div>
+        <div><dt>企業名稱</dt><dd>深圳市大哥物流有限公司</dd></div>
+        <div><dt>註冊地址</dt><dd>深圳市龍崗區平湖街道力昌社區平龍東路501、101</dd></div>
       </dl>
     </section>
 
     <section id="contact" class="contact-section" aria-labelledby="contact-title">
       <div data-reveal>
         <p class="eyebrow">CONTACT</p>
-        <h2 id="contact-title">需要确认特殊货物？<br>请直接联系企业客服。</h2>
-        <p>在线报价无法覆盖所有装卸、清关及现场情况。发送货物名称、重量、体积和香港收货地区，客服可进一步核实。</p>
+        <h2 id="contact-title">不確定特殊貨物能否承運？<br>直接問我們。</h2>
+        <p>在線報價無法覆蓋所有裝卸、清關及現場情況。發送貨物名稱、重量、體積和香港收貨地區，客服可進一步為您核實。</p>
         <div class="contact-links">
-          <a href="tel:+8614739720184"><span>业务联系电话</span><strong>+86 147 3972 0184</strong></a>
+          <a href="tel:+8614739720184"><span>業務聯絡電話</span><strong>+86 147 3972 0184</strong></a>
           <a href="https://wa.me/8614739720184" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><strong>+86 147 3972 0184</strong></a>
-          <a href="mailto:1873749947@qq.com"><span>业务联系邮箱</span><strong>1873749947@qq.com</strong></a>
-          <a href="mailto:281288397@qq.com"><span>备用联系邮箱</span><strong>281288397@qq.com</strong></a>
+          <a href="mailto:1873749947@qq.com"><span>業務聯絡郵箱</span><strong>1873749947@qq.com</strong></a>
+          <a href="mailto:281288397@qq.com"><span>備用聯絡郵箱</span><strong>281288397@qq.com</strong></a>
         </div>
       </div>
       <figure class="qr-card" data-reveal>
-        <img src="/assets/qywx_qr_code.png" alt="深圳市大哥物流有限公司企业微信客服二维码" width="320" height="320">
-        <figcaption><strong>企业微信客服</strong><span>使用微信扫码，咨询货物与报价详情</span></figcaption>
+        <img src="/assets/qywx_qr_code.png" alt="深圳市大哥物流有限公司企業微信客服二維碼" width="320" height="320">
+        <figcaption><strong>企業微信客服</strong><span>使用微信掃碼，諮詢貨物與報價詳情</span></figcaption>
       </figure>
     </section>
   </main>
@@ -293,26 +304,26 @@
     <div class="footer-main">
       <div class="footer-brand">
         <span class="brand-mark small" aria-hidden="true">中港</span>
-        <div><strong>大哥中港物流</strong><small>大陆至香港物流报价与路线咨询</small></div>
+        <div><strong>大哥中港物流</strong><small>大陸至香港物流報價與路線諮詢</small></div>
       </div>
-      <address>深圳市龙岗区平湖街道力昌社区平龙东路501、101<br><a href="tel:+8614739720184">+86 147 3972 0184</a></address>
-      <nav aria-label="法律信息">
-        <a href="/privacy/">隐私政策</a>
-        <a href="/terms/">服务条款</a>
-        <a href="/data-deletion/">数据删除说明</a>
-        <button id="ads-settings-toggle" class="ads-settings-toggle" type="button" aria-expanded="false" aria-controls="ads-preferences" hidden>广告设置</button>
+      <address>深圳市龍崗區平湖街道力昌社區平龍東路501、101<br><a href="tel:+8614739720184">+86 147 3972 0184</a></address>
+      <nav aria-label="法律資訊">
+        <a href="/privacy/">私隱政策</a>
+        <a href="/terms/">服務條款</a>
+        <a href="/data-deletion/">數據刪除說明</a>
+        <button id="ads-settings-toggle" class="ads-settings-toggle" type="button" aria-expanded="false" aria-controls="ads-preferences" hidden>廣告設置</button>
       </nav>
     </div>
-    <section id="ads-preferences" class="ads-preferences" aria-label="广告衡量设置" hidden>
-      <p id="ads-preferences-status" role="status">允许使用 Google Ads 衡量广告效果？拒绝不影响在线报价。</p>
+    <section id="ads-preferences" class="ads-preferences" aria-label="廣告衡量設置" hidden>
+      <p id="ads-preferences-status" role="status">允許使用 Google Ads 衡量廣告效果？拒絕不影響在線報價。</p>
       <div class="ads-preferences-actions">
-        <button id="ads-consent-accept" type="button">允许</button>
-        <button id="ads-consent-reject" type="button">拒绝</button>
-        <a href="/privacy/#advertising-measurement">隐私说明</a>
+        <button id="ads-consent-accept" type="button">允許</button>
+        <button id="ads-consent-reject" type="button">拒絕</button>
+        <a href="/privacy/#advertising-measurement">私隱說明</a>
       </div>
     </section>
     <div class="footer-legal">
-      <span>统一社会信用代码：91440300MA5HKM2W5Y</span>
+      <span>統一社會信用代碼：91440300MA5HKM2W5Y</span>
       <span>www.yjhcai.cn · © <span id="current-year">2026</span> 深圳市大哥物流有限公司</span>
     </div>
   </footer>
@@ -321,6 +332,6 @@
   <script src="/assets/tracking.js?v=1.3.3" defer></script>
   <script src="/assets/handoff.js?v=1.3.2" defer></script>
   <script src="/assets/site.js?v=1.3.1" defer></script>
-  <script src="/assets/chat.js?v=1.3.5" defer></script>
+  <script src="/assets/chat.js?v=1.4.1" defer></script>
 </body>
 </html>

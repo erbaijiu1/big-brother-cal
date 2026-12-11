@@ -1,22 +1,42 @@
 #web-chat {scroll-margin-top:96px}
+.web-chat-column {position:relative;z-index:1;min-width:0}
 .hero .web-chat {position:relative;z-index:1;background:#fff;color:#163a30;border:1px solid #c7d8ce;border-radius:16px;padding:20px;min-width:0;box-shadow:0 12px 32px #102c261a}
 .hero .web-route-secondary {display:none}
-.web-chat h2 {margin:0 0 8px;font-size:1.35rem}
-.web-chat-intro,.web-chat-note,.web-chat-privacy {font-size:.875rem;line-height:1.6;color:#405d53}
-.web-chat-messages {max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.web-chat-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.web-chat h2 {margin:0;font-size:1.25rem}
+.web-chat-intro {margin:12px 0 16px;font-size:.875rem;line-height:1.7;color:#53695e}
+.web-chat-messages {max-height:clamp(240px,42svh,440px);overflow:auto;display:flex;flex-direction:column;gap:10px;margin:16px 0;scrollbar-width:thin;scrollbar-color:#c7d8ce transparent}
+.web-chat-messages:empty {display:none}
 .web-chat-message {padding:10px 12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f2}
 .web-chat-message.user {align-self:flex-end;background:#dcece1;max-width:90%}
 .web-chat-message.assistant {align-self:flex-start;max-width:95%}
-.web-chat form {display:grid;gap:8px}
-.web-chat textarea {width:100%;box-sizing:border-box;border:1px solid #729384;border-radius:8px;padding:10px;font:inherit;resize:vertical;color:#163a30;background:white}
-.web-chat label {font-size:.875rem}
+.web-chat-input-label {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.web-chat-composer {display:flex;align-items:flex-end;gap:8px;padding:6px;border:1px solid #9db5a8;border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.web-chat-composer:focus-within {border-color:#175c42;box-shadow:0 0 0 3px #175c4212}
+.web-chat textarea {display:block;flex:1;min-width:0;min-height:44px;max-height:144px;width:100%;box-sizing:border-box;border:0;padding:10px 8px;font:inherit;font-size:16px;line-height:24px;resize:none;overflow-y:auto;color:#163a30;background:transparent;outline:none}
+.web-chat textarea::placeholder {color:#7a8881}
+.web-chat-send {flex:0 0 auto;min-height:44px;padding:10px 16px;border:0;border-radius:8px;color:#102c26;background:#f1c75b;font-size:14px;font-weight:700;cursor:pointer}
+.web-chat-send:hover {background:#ffda73}
+.web-chat button:focus-visible,.web-chat-help summary:focus-visible {outline:2px solid #175c42;outline-offset:3px}
 .web-chat a {color:#175c42;text-decoration:underline}
-.web-chat-reset {border:0;background:transparent;color:#175c42;cursor:pointer;text-decoration:underline;padding:8px}
+.web-chat-reset {flex:0 0 auto;min-height:36px;border:0;background:transparent;color:#53695e;font-size:12px;cursor:pointer;padding:6px 0 6px 8px}
+.web-chat-reset:hover {color:#175c42;text-decoration:underline}
 .web-chat button:disabled {opacity:.55;cursor:not-allowed}
-.web-chat #web-chat-status {font-size:.875rem;color:#405d53;min-height:1em}
+.web-chat #web-chat-status {margin:10px 0;font-size:.8125rem;color:#405d53;line-height:1.6}
+.web-chat #web-chat-status:empty {display:none}
+.web-chat-footer {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:12px;font-size:12px;line-height:1.65;color:#64756c}
+.web-chat-privacy {flex:1 1 220px;margin:0}
+.web-chat-help {flex:0 0 auto}
+.web-chat-help summary {cursor:pointer}
+.web-chat-help[open] {flex-basis:100%}
+.web-chat-note {margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#f5f8f6}
+.web-chat-alternative {margin:10px 4px 0;text-align:right;font-size:12px;color:#c0d3c7}
+.web-chat-alternative a {text-decoration:none}
+.web-chat-alternative a:hover {color:#fff;text-decoration:underline}
 
 @media (max-width:720px) {
   #web-chat {scroll-margin-top:82px}
+  .hero .web-chat {padding:16px}
 }
 
 /* V1.3: shared quote and WhatsApp handoff cards */
@@ -25,6 +45,7 @@
 .wa-quote-card small{color:#53695e;line-height:1.5}
 .wa-handoff{display:inline-flex;justify-content:center;align-items:center;background:#087c4f;color:#fff!important;padding:10px 16px;border-radius:9px;font-weight:650;text-decoration:none;line-height:1.4;min-height:42px;box-sizing:border-box}
 .wa-handoff:hover,.wa-handoff:focus-visible{background:#065e3d;text-decoration:underline}
-#web-chat-quotes{max-height:340px;overflow:auto}
+#web-chat-quotes{margin:0 0 14px}
+#web-chat-quotes .wa-handoff{width:100%;font-size:14px;text-decoration:none}
 .wa-floating{position:fixed;right:16px;bottom:18px;z-index:30;box-shadow:0 3px 15px #0003}
 @media(max-width:600px){.wa-floating{position:static;box-shadow:none;margin:10px 0}}
