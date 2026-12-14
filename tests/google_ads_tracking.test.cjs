@@ -34,10 +34,13 @@ function setup(saved, hostname = 'www.yjhcai.cn') {
 const request = { category_id: 1, weight: 120, volume: 1 }
 const quotes = [{ total_price: 200 }]
 
-test('no consent: no network tag and no conversion', () => {
+test('default enables Ads, while a saved rejection disables it', () => {
   const t = setup(null)
-  assert.equal(t.scripts.length, 0)
-  assert.equal(t.window.logisticsAds.reportQuote(request, quotes), false)
+  assert.equal(t.scripts.length, 1)
+  assert.equal(t.window.logisticsAds.reportQuote(request, quotes), true)
+  const denied = setup('denied')
+  assert.equal(denied.scripts.length, 0)
+  assert.equal(denied.window.logisticsAds.reportQuote(request, quotes), false)
 })
 test('preferences stay collapsed on every visit regardless of saved choice', () => {
   for (const choice of [null, 'granted', 'denied']) {

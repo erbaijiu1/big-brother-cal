@@ -29,7 +29,7 @@ docker compose -f docker-compose.local.yml up -d
 
 新增公开静态页面时，填写指向自身正式地址的 canonical，发布前从仓库根目录运行 `python3 scripts/generate_website_sitemap.py` 自动更新站点地图；不应收录的页面可使用 `noindex` 或不设置自指 canonical。`python3 scripts/generate_website_sitemap.py --check` 可检查地图是否过期。robots.txt 不是访问控制，敏感内容必须由服务端限制访问。
 
-百度统计仅在 `www.yjhcai.cn` 的 HTTPS 页面、用户在首页“统计与广告设置”同意后加载；百度作为新增提供方，需要重新取得用户选择，不沿用此前仅针对 Google Ads 的选择。撤回后重载页面以停止后续统计。发布时需同时更新实际 Nginx CSP，并验证百度统计后台是否收到数据。
+百度统计在 `www.yjhcai.cn` 的 HTTPS 页面直接加载，不受首页 Google Ads 广告设置控制；本地环境不加载。发布时需同时更新实际 Nginx CSP，并验证百度统计后台是否收到数据。
 
 ## 统计事件扩展
 
@@ -37,7 +37,7 @@ docker compose -f docker-compose.local.yml up -d
 
 成功报价时，百度另接收 `quote / reference` 事件，其标签是后台生成的 `QUO-` 报价编号，用于关联后台记录；若本次响应没有编号，则只发送常规成功事件。百度对事件类别、动作及标签的多样性有限制，唯一报价编号不断增加时可能导致事件被丢弃，需要在百度后台监测并评估自有 API 等替代方式。Google Ads 保持原转化数据，不接收此编号。
 
-新增事件需在公共文件中明确命名和验证，按需要单独接入其他平台；当前 GA4 和自有 API 均未接入。不要将客户资料、聊天内容、订单号或任意输入作为统计参数发送。百度和 Google Ads 各自判断用户同意及运行环境；新平台接入时也必须执行同样检查并更新隐私说明。
+新增事件需在公共文件中明确命名和验证，按需要单独接入其他平台；当前 GA4 和自有 API 均未接入。不要将客户资料、聊天内容、订单号或任意输入作为统计参数发送。百度仅在生产域名发送；Google Ads 在生产域名默认启用，访客可以在首页广告设置中关闭。新增平台时应明确其运行条件并更新隐私说明。
 
 正式发布后，在 Google Search Console 验证站点、提交 `https://www.yjhcai.cn/sitemap.xml`，检查各服务页的索引状态，并按页面及香港地区跟踪搜索查询、展示和点击。可定期用实际客户问题检查 AI 搜索中的呈现；索引、引用和排名不能保证。
 

@@ -31,8 +31,7 @@
     if (window.location.protocol !== 'https:' ||
         window.location.hostname !== 'www.yjhcai.cn') return reported
     try {
-      if (window.localStorage.getItem('logistics_measurement_consent_v2') !== 'granted' ||
-          !Array.isArray(window._hmt)) return reported
+      if (!Array.isArray(window._hmt)) return reported
       let key = null
       if (name === 'quote_success') {
         if (!details.request || !Array.isArray(details.quotes) ||

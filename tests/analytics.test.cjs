@@ -25,12 +25,12 @@ test('tracks Baidu events independently and never exports customer details', () 
   assert.equal(JSON.stringify(win._hmt[1]), JSON.stringify(['_trackEvent', 'contact', 'whatsapp_click', 'quote']))
 })
 
-test('requires consent and production origin; rejects invalid events and empty quotes', () => {
-  for (const options of [{consent: 'denied'}, {host: 'localhost'}]) {
-    const win = setup(options)
-    assert.equal(win.logisticsAnalytics.trackEvent('chat_start'), false)
-    assert.equal(win._hmt.length, 0)
-  }
+test('Baidu events ignore ad consent, require production origin, and reject invalid events', () => {
+  const denied = setup({consent: 'denied'})
+  assert.equal(denied.logisticsAnalytics.trackEvent('chat_start'), true)
+  const local = setup({host: 'localhost'})
+  assert.equal(local.logisticsAnalytics.trackEvent('chat_start'), false)
+  assert.equal(local._hmt.length, 0)
   const win = setup()
   assert.equal(win.logisticsAnalytics.trackEvent('toString'), false)
   assert.equal(win.logisticsAnalytics.trackEvent('quote_success', {request: {}, quotes: []}), false)
@@ -46,7 +46,7 @@ test('forwards Ads conversions and reports the server quote number separately to
   assert.equal(JSON.stringify(win._hmt), JSON.stringify([['_trackEvent', 'quote', 'success', 'ai_chat'], ['_trackEvent', 'quote', 'reference', 'QUO-0123456789ABCDEF']]))
 })
 
-test('only reports well-formed quote numbers after consent', () => {
+test('only reports well-formed quote numbers regardless of ad consent', () => {
   const win = setup()
   const request = {category_id: 1}
   const quotes = [{total_price: 5}]
@@ -56,5 +56,5 @@ test('only reports well-formed quote numbers after consent', () => {
   assert.equal(win._hmt.some(event => event[3] === 'person@example.com'), false)
   const denied = setup({consent: 'denied'})
   denied.logisticsAnalytics.trackEvent('quote_success', {request, quotes, quoteNo: 'QUO-0123456789ABCDEF'})
-  assert.equal(denied._hmt.length, 0)
+  assert.equal(denied._hmt[1][3], 'QUO-0123456789ABCDEF')
 })
