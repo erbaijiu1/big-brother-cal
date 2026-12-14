@@ -80,7 +80,8 @@
       if (!seenQuotes.has(id)) {
         // Initial history restoration never backfills conversions.
         if (track) {
-          try { window.logisticsAds?.reportWebQuote(id) } catch (_) {}
+          const quote = (data.quotes || []).find(item => item.quote_id === id)
+          try { window.logisticsAnalytics?.trackEvent('ai_quote_success', { quoteId: id, quoteNo: quote?.quote_no }) } catch (_) {}
         }
         seenQuotes.add(id)
       }
@@ -119,7 +120,7 @@
     if (!content) return
     token ||= randomToken()
     save()
-    try { window.logisticsAds?.reportChatStart() } catch (_) {}
+    try { window.logisticsAnalytics?.trackEvent('chat_start') } catch (_) {}
     input.value = ''
     resizeInput()
     sendMessage(content, crypto.randomUUID(), generation)

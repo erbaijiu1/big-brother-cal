@@ -8,7 +8,9 @@ const siteCode = fs.readFileSync(path.join(__dirname, '../public-website/assets/
 
 function setup() {
   const clicks = []
-  const window = {logisticsAds:{reportWhatsAppClick: kind => clicks.push(kind)}}
+  const window = {logisticsAnalytics:{trackEvent: (name, details) => {
+    if (name === 'whatsapp_click') clicks.push(details.kind)
+  }}}
   const document = {createElement: tag => ({tag, children: [], listeners:{},
     append(...nodes) {this.children.push(...nodes)},
     addEventListener(name, callback) {this.listeners[name] = callback}

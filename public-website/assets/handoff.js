@@ -31,7 +31,7 @@
     node.rel = 'noopener noreferrer'
     node.textContent = label
     node.addEventListener('click', () => {
-      try { window.logisticsAds?.reportWhatsAppClick(kind) } catch (_) {}
+      try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind }) } catch (_) {}
     })
     return node
   }

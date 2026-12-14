@@ -33,6 +33,7 @@
 从仓库同步 `public-website/` 的站点文件，排除仅供本地测试的文件：
 
 ```bash
+python3 scripts/generate_website_sitemap.py
 sudo mkdir -p /var/www/yjhcai.cn
 sudo rsync -av --delete \
   --exclude docker-compose.local.yml \
@@ -106,7 +107,7 @@ sudo systemctl reload nginx
 curl -I http://yjhcai.cn/
 curl -I https://yjhcai.cn/
 curl -I https://www.yjhcai.cn/
-curl -I https://www.yjhcai.cn/privacy/
+curl -I https://www.yjhcai.cn/logistics/privacy/
 curl -fsS https://www.yjhcai.cn/cal_price/public/districts
 curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
   -H 'Content-Type: application/json' -d '{}'
@@ -117,7 +118,7 @@ curl -fsS -X POST https://www.yjhcai.cn/cal_price/classify/classify_list \
 - 访问 `/` 直接看到官网首页，无需登录
 - 公司名称、地址、电话、WhatsApp、邮箱和统一社会信用代码正确
 - 分类和地区下拉框能加载，并能完成一次实际报价
-- `/privacy/`、`/terms/`、`/data-deletion/` 均能访问
+- `/logistics/privacy/`、`/logistics/terms/`、`/logistics/data-deletion/` 均能访问；旧地址返回 301 跳转
 - 手机端布局正常，电话、WhatsApp、邮箱和二维码可用
 - `yjhcai.cn` 能跳转到 `www.yjhcai.cn`
 - 未列入白名单的 `/cal_price/` 管理接口不能经官网域名访问

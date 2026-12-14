@@ -3,7 +3,9 @@
 
   const ADS_ID = 'AW-18608144715'
   const CONVERSION = ADS_ID + '/_zPtCPrnwsMdEMuCh61F'
-  const STORAGE_KEY = 'logistics_ads_consent_v1'
+  // The new choice covers both Google Ads and Baidu Analytics; do not reuse
+  // the previous Google-only consent for an additional provider.
+  const STORAGE_KEY = 'logistics_measurement_consent_v2'
   // Local development never sends real ads traffic.
   const production = window.location.protocol === 'https:' &&
     window.location.hostname === 'www.yjhcai.cn'
@@ -31,10 +33,10 @@
       toggle.setAttribute('aria-expanded', String(production && preferencesOpen))
     }
     status.textContent = consent === 'granted'
-      ? '已允许广告衡量。您可以随时拒绝。'
+      ? '已允許網站及廣告衡量。您可以隨時拒絕。'
       : consent === 'denied'
-        ? '已拒绝广告衡量，不影响在线报价。'
-        : '是否允许使用 Google Ads 代码衡量广告效果？拒绝不影响在线报价。'
+        ? '已拒絕網站及廣告衡量，不影響在線報價。'
+        : '是否允許使用 Google Ads 及百度統計衡量網站和廣告效果？拒絕不影響在線報價。'
     accept.setAttribute('aria-pressed', String(consent === 'granted'))
     reject.setAttribute('aria-pressed', String(consent === 'denied'))
   }
@@ -67,6 +69,9 @@
     toggle?.focus()
     if (value === 'granted') {
       initialize()
+      if (typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new Event('logistics-measurement-consent'))
+      }
     } else if (initialized) {
       // Stop additional events immediately; reload without loading the tag.
       try {

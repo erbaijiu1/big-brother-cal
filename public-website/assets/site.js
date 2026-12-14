@@ -294,7 +294,10 @@
       }
       // Track only successfully persisted real quotes.
       try {
-        window.logisticsAds?.reportQuote(data, quotes.flatMap(q => q.options || []))
+        window.logisticsAnalytics?.trackEvent('quote_success', {
+          request: data, quotes: quotes.flatMap(q => q.options || []),
+          quoteNo: quotes[0]?.quote_no
+        })
       } catch (trackingError) {
         console.warn("广告衡量不可用", trackingError)
       }
@@ -313,7 +316,10 @@
 
   const floating = document.getElementById('wa-contact-float')
   floating?.addEventListener('click', () => {
-    try { window.logisticsAds?.reportWhatsAppClick('contact') } catch (_) {}
+    try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind: 'contact' }) } catch (_) {}
+  })
+  document.querySelector('.contact-links a[href^="https://wa.me/"]')?.addEventListener('click', () => {
+    try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind: 'contact' }) } catch (_) {}
   })
   initializeQuote()
 })()

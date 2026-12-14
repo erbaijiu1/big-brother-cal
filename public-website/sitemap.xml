@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.yjhcai.cn/</loc></url>
-  <url><loc>https://www.yjhcai.cn/privacy/</loc></url>
-  <url><loc>https://www.yjhcai.cn/terms/</loc></url>
-  <url><loc>https://www.yjhcai.cn/data-deletion/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/china-hong-kong-cold-chain/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/data-deletion/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/food-transport-hong-kong/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/guides/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/mainland-hong-kong-parcel-consolidation/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/privacy/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/shenzhen-hong-kong-freight/</loc></url>
+  <url><loc>https://www.yjhcai.cn/logistics/terms/</loc></url>
 </urlset>
