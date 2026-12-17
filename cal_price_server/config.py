@@ -15,8 +15,7 @@ GLOBAL_LOG_PATH = os.getenv("GLOBAL_LOG_PATH", "./logs/server.log")
 
 # 最低利润额。对客利润取 max(最低利润额, 成本 * 利润率)。
 MIN_EARN_MONEY = float(os.getenv("MIN_EARN_MONEY", "30"))
-# 成本利润率，例如 0.3 表示成本的 30%。
-EARN_MONEY_RATIO = float(os.getenv("EARN_MONEY_RATIO", "0.3"))
+EARN_MONEY_RATIO = float(os.getenv("EARN_MONEY_RATIO", "0.45"))
 # 加额外费用的项
 EXTRA_FEE_ITEMS = os.getenv("EXTRA_FEE_ITEMS", "unit_price")
 
