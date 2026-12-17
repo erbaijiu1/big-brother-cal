@@ -18,6 +18,9 @@ docker compose -f docker-compose.local.yml up -d
 - 中港冷鏈：<http://localhost:4174/logistics/china-hong-kong-cold-chain/>
 - 內地包裹集運：<http://localhost:4174/logistics/mainland-hong-kong-parcel-consolidation/>
 - 中港貨運指南：<http://localhost:4174/logistics/guides/>
+- 網購食品冷鏈集運：<http://localhost:4174/logistics/online-food-cold-chain-hong-kong/>
+- 網購寄倉及付款流程：<http://localhost:4174/logistics/online-shopping-shipping-to-hong-kong/>
+- 食品寄件清單：<http://localhost:4174/logistics/food-shipping-guide-hong-kong/>
 
 本地 Nginx 只代理官网所需的分类、公开地区和报价接口，其他计费管理接口返回 404。
 官网与 `localhost/cal_static` 管理端互不覆盖。

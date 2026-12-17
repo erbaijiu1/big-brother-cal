@@ -62,16 +62,27 @@ test('self-service quote reuses one request id after a failed attempt', () => {
 })
 
 
-test('chat shows only a contact link while carrying quote details and notes', () => {
+test('chat retains quote details and shows collapsible steps only for current quotes', () => {
   const {handoff} = setup()
-  const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)}}
+  const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)},
+    querySelector() {return this.children.find(node => node.tag === 'details')}}
   handoff.renderChatHandoff(parent, [{quote_no:'QUO-1', goods:'梳化', options:[
     {total_price:460, assumptions:['按地面交收計算']}, {total_price:500}
   ]}], 'HC001')
-  assert.equal(parent.children.length, 1)
+  assert.equal(parent.children.length, 2)
+  const steps = parent.children[1]
+  assert.equal(steps.tag, 'details')
+  assert.ok(!steps.open)
   assert.equal(parent.children[0].tag, 'a')
   const message = decodeURIComponent(parent.children[0].href.split('?text=')[1])
   assert.match(message, /QUO-1/)
   assert.match(message, /460.00/)
   assert.match(message, /地面交收/)
+  steps.open = true
+  handoff.renderChatHandoff(parent, [{options:[{total_price:460}]}], 'HC001')
+  assert.equal(parent.children[1].open, true)
+  for (const quotes of [[], [{expired:true, options:[{total_price:460}]}]]) {
+    handoff.renderChatHandoff(parent, quotes, 'HC001')
+    assert.equal(parent.children.length, 1)
+  }
 })

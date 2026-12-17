@@ -3,6 +3,7 @@
     <view class="header">
       <text class="title">管理后台</text>
       <text class="welcome">欢迎，{{ nickname || '管理员' }}</text>
+      <button class="logout" size="mini" @click="logout">退出登录</button>
     </view>
 
     <view class="menu">
@@ -32,6 +33,13 @@ const nickname = ref(uni.getStorageSync('nickname') || '')
 const menuItems = ref([])
 const loading = ref(false)
 
+function logout() {
+  for (const key of ['token', 'nickname', 'login_username', 'login_uid']) {
+    uni.removeStorageSync(key)
+  }
+  uni.reLaunch({ url: '/pages/login/index' })
+}
+
 function goPage(url) {
   if (!url) return
   uni.navigateTo({ url })
@@ -58,6 +66,10 @@ async function loadMenu() {
 
 // 进入页面或从后台返回前台时触发
 onShow(() => {
+  if (!uni.getStorageSync('token')) {
+    uni.reLaunch({ url: '/pages/login/index' })
+    return
+  }
   nickname.value = uni.getStorageSync('nickname') || ''
   loadMenu()
 })
@@ -65,9 +77,10 @@ onShow(() => {
 
 <style scoped>
 .admin-home { padding: 32rpx; min-height: 100vh; background: #f7f8fa; }
-.header { margin-bottom: 40rpx; }
+.header { display: flex; align-items: center; gap: 16rpx; margin-bottom: 40rpx; }
 .title { font-size: 40rpx; font-weight: bold; }
-.welcome { font-size: 28rpx; color: #666; }
+.welcome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 28rpx; color: #666; }
+.logout { flex: none; margin: 0; background: #fff; color: #444; }
 .menu { display: flex; flex-direction: column; gap: 24rpx; }
 .menu-card { background: #fff; border-radius: 16rpx; padding: 28rpx; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06); }
 .menu-title { font-size: 32rpx; font-weight: 500; }

@@ -38,6 +38,20 @@
   function contact(customerNo, label = 'WhatsApp 聯絡客服') {
     return link('你好，我想查詢內地至香港物流。' + (customerNo ? '\n客戶編號：' + customerNo : ''), label)
   }
+  function shippingSteps() {
+    const details = document.createElement('details')
+    details.className = 'wa-steps'
+    const summary = document.createElement('summary')
+    summary.textContent = '寄件流程'
+    const list = document.createElement('ol')
+    for (const step of ['聯絡客服確認貨物及取得倉庫地址', '安排賣家或自行寄貨到倉', '到倉核實重量及運費', '付款後安排發貨至香港']) {
+      const item = document.createElement('li')
+      item.textContent = step
+      list.append(item)
+    }
+    details.append(summary, list)
+    return details
+  }
   function quoteCard(quote, option) {
     const card = document.createElement('article')
     card.className = 'wa-quote-card'
@@ -68,6 +82,7 @@
     const handoffHint = document.createElement('small')
     handoffHint.textContent = '點擊後會帶上報價資料，客服將協助確認。'
     card.append(handoffHint)
+    if (!quote.expired) card.append(shippingSteps())
     return card
   }
   function renderQuotes(parent, quotes, customerNo) {
@@ -86,6 +101,7 @@
     if (!parent.childElementCount) parent.append(contact(customerNo))
   }
   function renderChatHandoff(parent, quotes, customerNo) {
+    const previousSteps = parent.querySelector('.wa-steps')
     parent.replaceChildren()
     const quote = (quotes || [])[0]
     const option = (quote?.options || [])
@@ -94,6 +110,7 @@
     parent.append(option
       ? link(messageFor(quote, option), 'WhatsApp 聯絡客服', 'quote')
       : contact(customerNo))
+    if (option && !quote.expired) parent.append(previousSteps || shippingSteps())
   }
   window.logisticsHandoff = Object.freeze({messageFor, link, contact, quoteCard, renderQuotes, renderChatHandoff})
 })()

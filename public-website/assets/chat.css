@@ -77,5 +77,11 @@
 .wa-handoff:hover,.wa-handoff:focus-visible{background:#065e3d;text-decoration:underline}
 #web-chat-quotes{margin:0 0 14px}
 #web-chat-quotes .wa-handoff{width:100%;font-size:14px;text-decoration:none}
+.wa-steps {font-size:14px;color:#175c42}
+.wa-steps summary {cursor:pointer;line-height:42px;font-weight:600}
+.wa-steps ol {clear:both;margin:0;padding:10px 8px 10px 32px;background:#f0f5f2;border-radius:9px;line-height:1.8}
+#web-chat-quotes:has(.wa-steps) .wa-handoff {float:left;width:calc(100% - 88px);padding-inline:4px}
+#web-chat-quotes .wa-steps summary {width:84px;margin-left:auto;text-align:right}
+@media(max-width:350px){#web-chat-quotes:has(.wa-steps) .wa-handoff{font-size:12px}}
 .wa-floating{position:fixed;right:16px;bottom:18px;z-index:30;box-shadow:0 3px 15px #0003}
 @media(max-width:600px){.wa-floating{position:static;box-shadow:none;margin:10px 0}}
