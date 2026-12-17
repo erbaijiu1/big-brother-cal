@@ -36,10 +36,15 @@ test('old manual history keeps chatting available with one WhatsApp action and n
   input.scrollHeight = 300
   input.handlers.input()
   assert.equal(input.style.height, '144px')
+  const messages = nodes.get('web-chat-messages')
+  messages.scrollHeight = 900
+  messages.clientHeight = 370
+  messages.scrollTop = 100
   nodes.get('web-chat-input').value = '你不能决定吗？'
   await nodes.get('web-chat-form').handlers.submit({preventDefault() {}})
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve))
   assert.ok(requests.some(r => r.url.endsWith('message') && r.body.content === '你不能决定吗？'))
+  assert.equal(messages.scrollTop, 100)
   assert.equal(nodes.get('web-chat-send').disabled, false)
   nodes.get('web-chat-reset').handlers.click()
   assert.equal(quotePanel.hidden, true)

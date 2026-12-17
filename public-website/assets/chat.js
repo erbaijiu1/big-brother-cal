@@ -54,6 +54,8 @@
     } finally { clearTimeout(timeout) }
   }
   function render(history) {
+    const previousTop = messages.scrollTop
+    const readingHistory = knownMessages.length && messages.scrollHeight - messages.clientHeight - previousTop > 24
     messages.replaceChildren()
     for (const m of history) {
       const node = document.createElement('div')
@@ -63,17 +65,18 @@
     }
     knownMessages = history
     intro.hidden = history.length > 0
-    messages.scrollTop = messages.scrollHeight
+    messages.scrollTop = readingHistory ? previousTop : messages.scrollHeight
   }
   async function refresh(activeGeneration, track) {
     const data = await request('history', {session_token: token})
     if (activeGeneration !== generation) return null
-    render(data.messages || [])
+    const history = data.messages || []
     customerNo = data.customer_no || null
     window.logisticsHandoff.renderChatHandoff(quotePanel, data.quotes || [], customerNo)
     const hasQuote = (data.quotes?.[0]?.options || []).some(option => Number(option.total_price) > 0)
-    const mentionsWhatsApp = knownMessages.some(message => message.role === 'assistant' && /WhatsApp/i.test(message.content))
+    const mentionsWhatsApp = history.some(message => message.role === 'assistant' && /WhatsApp/i.test(message.content))
     quotePanel.hidden = !(hasQuote || data.handoff_required || mentionsWhatsApp)
+    render(history)
     const floating = document.getElementById('wa-contact-float')
     if (floating && customerNo) floating.href = window.logisticsHandoff.contact(customerNo).href
     for (const id of data.quote_ids || []) {

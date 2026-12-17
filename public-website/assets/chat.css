@@ -34,9 +34,39 @@
 .web-chat-alternative a {text-decoration:none}
 .web-chat-alternative a:hover {color:#fff;text-decoration:underline}
 
+.web-chat-alternative .mobile-contact {display:none}
+@media (max-width:1020px) {
+  .hero {min-height:auto;padding-block:28px 40px;gap:20px;grid-template-columns:minmax(0,1fr)}
+  .hero-copy {display:contents;animation:none}
+  .hero-kicker,.hero-actions {display:none}
+  .hero h1 {position:relative;order:-2;font-size:clamp(23px,6.8vw,40px);text-align:center}
+  .hero h1 br {display:none}
+  .web-chat-column {order:-1}
+  .web-chat-alternative {display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:4px 0 0;gap:8px}
+  .web-chat-alternative a {padding:11px 0}
+  .web-chat-alternative .mobile-contact {display:inline-block}
+  .hero-lead,.hero-note,.hero-proof {position:relative;margin:0}
+  .hero-note {color:#b5c9be}
+}
 @media (max-width:720px) {
+  .hero {padding:22px 16px 32px;gap:16px}
   #web-chat {scroll-margin-top:82px}
   .hero .web-chat {padding:16px}
+  .hero:has(.web-chat-messages:not(:empty)) {padding-top:10px}
+  .hero:has(.web-chat-messages:not(:empty)) h1 {position:absolute;clip-path:inset(50%)}
+  .web-chat:has(.web-chat-messages:not(:empty)) {
+    display:flex;
+    flex-direction:column;
+    padding-block:12px;
+    min-height:calc(100svh - 44px);
+  }
+  .web-chat:has(.web-chat-messages:not(:empty)) > :not(.web-chat-messages) {flex:none}
+  .web-chat-messages:not(:empty) {flex:1 1 0px;min-height:120px;max-height:none;margin:10px 0}
+  .web-chat textarea {min-height:68px}
+  .hero-proof {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero-proof > div {flex-direction:column;align-items:center;text-align:center;gap:6px}
+  .hero-proof strong {font-size:20px}
+  .hero-proof span {color:#b5c9be}
 }
 
 /* V1.3: shared quote and WhatsApp handoff cards */
