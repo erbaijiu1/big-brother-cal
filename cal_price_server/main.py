@@ -50,8 +50,9 @@ app.add_middleware(
 # 422异常处理
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith(("/cal_price/auth/", "/cal_price/admin_user/")):
+        return JSONResponse(status_code=422, content={"message": "请求参数错误"})
     try:
-        # 获取请求的body
         body = await request.body()
         # 打印请求参数和错误信息
         logging.error(f"422 Validation Error! Path: {request.url.path}")
@@ -85,6 +86,8 @@ async def http_exception_handler(request, exc: HTTPException):
 # 全局请求／响应日志中间件
 @app.middleware("http")
 async def log_request_response(request: Request, call_next):
+    if request.url.path.startswith(("/cal_price/auth/", "/cal_price/admin_user/")):
+        return await call_next(request)
     # 1. 读取并记录请求体
     body_bytes = await request.body()
     body_str = body_bytes.decode('utf-8') if body_bytes else "<empty>"

@@ -1,7 +1,11 @@
 from datetime import datetime, timedelta
 from jose import jwt, JWTError
 
-SECRET_KEY = "ChangeThisToASecretKey"
+import os
+import secrets
+
+# Single-worker deployments without a configured key invalidate sessions on restart.
+SECRET_KEY = os.getenv("CAL_ADMIN_JWT_SECRET") or secrets.token_urlsafe(48)
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1天
 
