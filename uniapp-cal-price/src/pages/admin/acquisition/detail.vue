@@ -1,5 +1,6 @@
 <template>
   <view class="detail-page">
+    <AdminHomeLink />
     <view v-if="loading && !data" class="state">正在拆解品类证据…</view>
     <view v-else-if="error && !data" class="state error">{{ error }}<button @click="loadData">重试</button></view>
     <template v-else-if="data">

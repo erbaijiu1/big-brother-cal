@@ -1,5 +1,6 @@
 <template>
   <view class="opportunity-page">
+    <AdminHomeLink />
     <view class="hero">
       <view class="hero-copy">
         <text class="eyebrow">ACQUISITION LAB / 01</text>

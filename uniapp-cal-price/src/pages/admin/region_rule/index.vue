@@ -1,5 +1,6 @@
 <template>
   <view class="container">
+    <AdminHomeLink />
     <!-- 区域规则列表 -->
     <view class="table-head">
       <text class="id">ID</text>

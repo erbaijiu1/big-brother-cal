@@ -1,5 +1,6 @@
 <template>
   <view class="detail-page">
+    <AdminHomeLink />
     <view class="detail-hero">
       <view>
         <text class="eyebrow">CONTRIBUTION LEDGER</text>

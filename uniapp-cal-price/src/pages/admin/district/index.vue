@@ -1,5 +1,6 @@
 <template>
     <view class="page">
+        <AdminHomeLink />
         <!-- 顶部标签切换 -->
         <uni-segmented-control :current="current" :values="tabs" styleType="text" @clickItem="onTabChange" />
 

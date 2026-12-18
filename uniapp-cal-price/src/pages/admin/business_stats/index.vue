@@ -1,5 +1,6 @@
 <template>
   <view class="dashboard">
+    <AdminHomeLink />
     <view class="hero">
       <view class="hero-copy">
         <text class="eyebrow">BUSINESS PULSE</text>

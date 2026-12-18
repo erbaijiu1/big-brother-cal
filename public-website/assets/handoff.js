@@ -17,6 +17,14 @@
       lines.push('上樓：' + (flag(quote.need_go_upstairs) ? (has(quote.has_elevator) ? (flag(quote.has_elevator) ? '有電梯' : '無電梯') : '待確認') : '地面交收'))
     }
     if (option.transport_method) lines.push('運輸：' + option.transport_method)
+    const routes = option.route_codes || []
+    if (routes.length > 1) {
+      lines.push('報價渠道：' + routes.map((code, index) => '第' + (index + 1) + '項 ' + (code || '待核對')).join('、'))
+    } else if (routes[0]) {
+      lines.push('報價渠道：' + routes[0])
+    } else if (quote.quote_no) {
+      lines.push('報價渠道：待核對' + (option.option_no ? '（方案 ' + option.option_no + '）' : ''))
+    }
     if (Number(option.total_price) > 0) lines.push('參考運費：' + (quote.currency || 'CNY') + ' ' + Number(option.total_price).toFixed(2))
     for (const assumption of option.assumptions || []) lines.push('備註：' + assumption)
     if (quote.expired) lines.push('此報價已過期，請重新核價。')

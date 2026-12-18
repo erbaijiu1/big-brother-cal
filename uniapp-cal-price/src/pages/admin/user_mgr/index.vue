@@ -1,5 +1,6 @@
 <template>
   <view class="container">
+    <AdminHomeLink />
     <!-- █████ 筛选栏 █████ -->
     <uni-forms :modelValue="query" class="search-bar" label-position="left" :label-width="120">
       <uni-forms-item name="username" label="账号">

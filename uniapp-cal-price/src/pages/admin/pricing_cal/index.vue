@@ -1,5 +1,6 @@
 <template>
   <view class="price-container">
+    <AdminHomeLink />
     <!-- 使用公共价格表单组件 -->
     <PriceForm 
       submit-text="我要查价"

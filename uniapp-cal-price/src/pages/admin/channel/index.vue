@@ -1,5 +1,6 @@
 <template>
   <view class="container">
+    <AdminHomeLink />
     <!-- █████ 搜索栏 █████ -->
     <uni-forms :modelValue="query" :rules="editRules" ref="searchFormRef" class="search-bar">
       <uni-forms-item name="keyword" label="关键词">

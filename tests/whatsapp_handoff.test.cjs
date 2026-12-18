@@ -47,12 +47,13 @@ test('renderQuotes displays only the cheapest positive option per quote', () => 
   const {handoff} = setup()
   const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)}, get childElementCount() {return this.children.length}}
   handoff.renderQuotes(parent, [{quote_no:'QUO-1', currency:'CNY', options:[
-    {option_no:1, transport_method:'陆运', total_price:356},
+    {option_no:1, transport_method:'陆运', total_price:356, route_codes:['普A']},
     {option_no:2, transport_method:'陆运', total_price:371.2},
     {option_no:3, transport_method:'海运', total_price:400}
   ]}], 'HC001')
   assert.equal(parent.children.length, 1)
   assert.match(parent.children[0].children[0].textContent, /356\.00/)
+  assert.match(decodeURIComponent(parent.children[0].children.find(node => node.tag === 'a').href), /報價渠道：普A/)
 })
 
 test('self-service quote reuses one request id after a failed attempt', () => {
@@ -67,7 +68,7 @@ test('chat retains quote details and shows collapsible steps only for current qu
   const parent = {children: [], replaceChildren() {this.children = []}, append(node) {this.children.push(node)},
     querySelector() {return this.children.find(node => node.tag === 'details')}}
   handoff.renderChatHandoff(parent, [{quote_no:'QUO-1', goods:'梳化', options:[
-    {total_price:460, assumptions:['按地面交收計算']}, {total_price:500}
+    {total_price:500, route_codes:['冻L']}, {total_price:460, route_codes:['冻A'], assumptions:['按地面交收計算']}
   ]}], 'HC001')
   assert.equal(parent.children.length, 2)
   const steps = parent.children[1]
@@ -77,6 +78,8 @@ test('chat retains quote details and shows collapsible steps only for current qu
   const message = decodeURIComponent(parent.children[0].href.split('?text=')[1])
   assert.match(message, /QUO-1/)
   assert.match(message, /460.00/)
+  assert.match(message, /報價渠道：冻A/)
+  assert.doesNotMatch(message, /冻L/)
   assert.match(message, /地面交收/)
   steps.open = true
   handoff.renderChatHandoff(parent, [{options:[{total_price:460}]}], 'HC001')
@@ -85,4 +88,11 @@ test('chat retains quote details and shows collapsible steps only for current qu
     handoff.renderChatHandoff(parent, quotes, 'HC001')
     assert.equal(parent.children.length, 1)
   }
+})
+
+test('multi-cargo preserves missing routes and old quotes never invent a channel', () => {
+  const {handoff} = setup()
+  const quote = {quote_no:'QUO-1'}
+  assert.match(handoff.messageFor(quote, {route_codes:['冻A', null, '冻B']}), /第1項 冻A、第2項 待核對、第3項 冻B/)
+  assert.match(handoff.messageFor(quote, {option_no:2}), /待核對（方案 2）/)
 })
