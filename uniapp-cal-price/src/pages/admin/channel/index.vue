@@ -13,7 +13,7 @@
 
         <label class="switch-wrap">
           <switch :checked="query.include_deleted" @change="onIncludeDeletedChange" />
-          <text class="switch-label">显示已删除</text>
+          <text class="switch-label">显示已停用</text>
         </label>
 
         <button class="mini-btn success" @click="showEditDialog()">新建渠道</button>
@@ -47,15 +47,15 @@
         <text class="remark" :title="row.remark">{{ row.remark }}</text>
 
         <view class="status">
-          <uni-tag :text="row.delete_flag ? '已删' : '正常'" :type="row.delete_flag ? 'error' : 'success'" size="mini" />
+          <uni-tag :text="row.delete_flag ? '已停用' : '启用中'" :type="row.delete_flag ? 'default' : 'success'" size="mini" />
         </view>
 
         <view class="action">
           <button v-if="!row.delete_flag" size="mini" plain @click="showEditDialog(row)">编辑</button>
           <button v-if="!row.delete_flag" size="mini" plain type="primary" @click="openSurcharge(row)">附加费</button>
           <button v-if="!row.delete_flag" size="mini" plain @click="openQuoteHistory(row)">配置历史</button>
-          <button v-if="!row.delete_flag" size="mini" type="warn" :plain="true" @click="handleDelete(row)">删</button>
-          <button v-if="row.delete_flag" size="mini" type="primary" plain @click="handleRecover(row)">恢</button>
+          <button v-if="!row.delete_flag" size="mini" type="warn" plain @click="disableChannel(row)">停用</button>
+          <button v-else size="mini" type="primary" plain @click="enableChannel(row)">启用</button>
         </view>
       </view>
     </scroll-view>
@@ -318,18 +318,23 @@ async function saveChannel() {
   }
 }
 
-async function handleDelete(row) {
-  const res = await uni.showModal({ title: '提示', content: '确定要删除该渠道吗？' })
+async function disableChannel(row) {
+  const res = await uni.showModal({
+    title: `确认停用渠道「${row.channel_code}」？`,
+    content: '停用后，该渠道将不再参与官网报价、AI 客服报价和内部计价。原有配置和计价规则会保留，可随时重新启用。',
+    confirmText: '确认停用',
+    cancelText: '取消'
+  })
   if (res.confirm) {
     await request({ url: `/cal_price/channel_mgr/${row.id}`, method: 'DELETE' })
-    uni.showToast({ title: '删除成功', icon: 'success' })
+    uni.showToast({ title: '渠道已停用', icon: 'success' })
     fetchData()
   }
 }
 
-async function handleRecover(row) {
+async function enableChannel(row) {
   await request({ url: `/cal_price/channel_mgr/recover/${row.id}`, method: 'POST' })
-  uni.showToast({ title: '恢复成功', icon: 'success' })
+  uni.showToast({ title: '渠道已启用', icon: 'success' })
   fetchData()
 }
 
