@@ -53,7 +53,9 @@ test('renderQuotes displays only the cheapest positive option per quote', () => 
   ]}], 'HC001')
   assert.equal(parent.children.length, 1)
   assert.match(parent.children[0].children[0].textContent, /356\.00/)
-  assert.match(decodeURIComponent(parent.children[0].children.find(node => node.tag === 'a').href), /報價渠道：普A/)
+  const href = decodeURIComponent(parent.children[0].children.find(node => node.tag === 'a').href)
+  assert.match(href, /運輸：陆运 普A/)
+  assert.doesNotMatch(href, /報價渠道/)
 })
 
 test('self-service quote reuses one request id after a failed attempt', () => {
@@ -78,7 +80,8 @@ test('chat retains quote details and shows collapsible steps only for current qu
   const message = decodeURIComponent(parent.children[0].href.split('?text=')[1])
   assert.match(message, /QUO-1/)
   assert.match(message, /460.00/)
-  assert.match(message, /報價渠道：冻A/)
+  assert.match(message, /運輸：冻A/)
+  assert.doesNotMatch(message, /報價渠道/)
   assert.doesNotMatch(message, /冻L/)
   assert.match(message, /地面交收/)
   steps.open = true

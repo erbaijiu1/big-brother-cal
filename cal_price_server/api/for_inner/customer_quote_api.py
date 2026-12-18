@@ -14,7 +14,8 @@ from server_mgr.customer_quote_utils import (
     parse_customer_quote_config,
     customer_service_notice,
 )
-from server_mgr.pricing_utils import QuoteRequest, get_pricing_for_web_comm
+from server_mgr.pricing_utils import QuoteRequest
+from server_mgr.sales_plan import customer_pricing
 from utils.quote_categories import parent_category
 
 
@@ -88,7 +89,7 @@ def list_cooperation_quotes(
 
 @router.post("/calculate")
 async def calculate_customer_quote(data: QuoteRequest, db: Session = Depends(get_db)):
-    legacy_result = await get_pricing_for_web_comm(data)
+    legacy_result = await customer_pricing(data, db, internal=True)
     options = []
     category = db.query(GoodsClassification).filter(
         GoodsClassification.category_id == data.category_id
@@ -106,6 +107,15 @@ async def calculate_customer_quote(data: QuoteRequest, db: Session = Depends(get
     )
 
     for quote in legacy_result.get("data", []):
+        if "sales_plan" in quote:
+            options.append({
+                "channel": quote["channel"], "rule_id": quote["rule_id"],
+                "transport_method": quote["transport_method"], "total_price": quote["total_price"],
+                "sales_plan": quote["sales_plan"], "sales_revision": quote["sales_revision"],
+                "sales_notice": quote["sales_notice"], "warehouse": quote["sales_address"], "assumptions": [quote["remark"]],
+                **build_customer_fee_summary(quote["fee_details"], quote["total_price"], None),
+            })
+            continue
         rule = db.query(PricingRule).filter(PricingRule.id == quote.get("rule_id")).first()
         channel = db.query(ChannelConfig).filter(
             ChannelConfig.channel_code == quote.get("channel"),

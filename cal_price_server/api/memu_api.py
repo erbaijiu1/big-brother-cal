@@ -7,6 +7,8 @@ router = APIRouter(prefix="/menu_mgr", tags=["菜单管理"])
 
 # ======== 菜单源（可迁移到 DB）========
 BASE_MENUS: Dict[str, MenuItem] = {
+    "sales_plans": MenuItem(title="销售报价管理", desc="按分类和渠道配置销售价、派送费及附加费",
+                            path="/pages/admin/sales_plans/index", order=45, permission_less=100),
     "channel":  MenuItem(title="渠道管理", desc="配置物流渠道",
                          path="/pages/admin/channel/index",      order=10, permission_less=100),
     "classify": MenuItem(title="分类管理", desc="管理货物分类",

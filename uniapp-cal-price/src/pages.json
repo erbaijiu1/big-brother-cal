@@ -24,6 +24,10 @@
           }
         },
         {
+          "path": "sales_plans/index",
+          "style": { "navigationBarTitleText": "销售报价管理" }
+        },
+        {
           "path": "pricing_cal/index",
           "style": {
             "navigationBarTitleText": "渠道成本计算"

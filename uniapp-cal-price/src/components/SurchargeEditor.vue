@@ -223,6 +223,9 @@
 import { ref, reactive, computed, nextTick } from 'vue'
 import { getChannelSurcharges, saveChannelSurcharges, getAreaCategories, getDistricts } from '@/api/channel'
 
+const props = defineProps({
+  persist: { type: Boolean, default: true }
+})
 const emit = defineEmits(['saved'])
 
 
@@ -290,7 +293,9 @@ function open(id, initialPayload = null) {
   // 预加载区域数据
   preloadOptions()
   // 读取渠道已有 surcharges
-  if (initialPayload && initialPayload.surcharges) {
+  if (!props.persist) {
+    form.surcharges = JSON.parse(JSON.stringify(initialPayload?.surcharges || []))
+  } else if (initialPayload && initialPayload.surcharges) {
     form.surcharges = JSON.parse(JSON.stringify(initialPayload.surcharges))
   } else {
     getChannelSurcharges(id).then(res => {
@@ -303,6 +308,11 @@ function open(id, initialPayload = null) {
 
 // ====== 保存到后端 ======
 function save() {
+  if (!props.persist) {
+    popup.value.close()
+    emit('saved', { surcharges: JSON.parse(JSON.stringify(form.surcharges)) })
+    return
+  }
   saveChannelSurcharges(chanId.value, { surcharges: form.surcharges }).then(() => {
     uni.showToast({ title: '已保存', icon: 'success' })
     popup.value.close()

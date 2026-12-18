@@ -34,3 +34,7 @@
   .seo-breadcrumb { margin-bottom: 38px; }
   .seo-body { grid-template-columns: 1fr; padding-top: 48px; gap: 12px; }
 }
+.seo-page .wa-handoff{display:inline-flex;justify-content:center;align-items:center;background:#087c4f;color:#fff!important;padding:10px 16px;border-radius:9px;font-weight:650;text-decoration:none;line-height:1.4;min-height:42px;box-sizing:border-box}
+.seo-page .wa-handoff:hover,.seo-page .wa-handoff:focus-visible{background:#065e3d;text-decoration:underline}
+.seo-page .wa-floating{position:fixed;right:16px;bottom:18px;z-index:30;box-shadow:0 3px 15px #0003}
+.seo-page .seo-footer{padding-bottom:76px}

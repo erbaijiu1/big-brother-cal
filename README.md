@@ -4,6 +4,8 @@
 
 ## 对客报价
 
+销售报价管理：<http://localhost/cal_static/#/pages/admin/sales_plans/index>，管理员使用。首次启动新版本前在计价服务目录运行 `python -m tool.init_sales_plans`，详见[方案启停和验证](docs/sales-plans.md)。
+
 2026-12-17：基础运费成本的默认加价比例从 30% 调至 45%（`EARN_MONEY_RATIO=0.45`）。最低利润默认仍为 30 元。例如基础运费成本 200 元，加价 90 元，对客基础运费 290 元，派送等费用另计。部署环境显式设置的参数优先。
 
 ## 本地管理后台

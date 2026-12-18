@@ -97,6 +97,7 @@
     elements.category.replaceChildren(new Option('请选择货物分类', ''))
     payload.data.forEach((item) => {
       const option = new Option(item.main_category, item.category_id)
+      if (item.sales_by_box) option.dataset.byBox = '1'
       option.dataset.description = item.sub_examples || ''
       elements.category.add(option)
     })
@@ -132,6 +133,12 @@
 
   elements.category.addEventListener('change', () => {
     const option = elements.category.selectedOptions[0]
+    const byBox = option?.dataset.byBox === '1'
+    if ($('#sales-speed').hidden === byBox) elements.quantity.value = byBox ? '' : '1'
+    $('#sales-speed').hidden = !byBox
+    $('#same-day').checked = false
+    $('#quantity-label').textContent = byBox ? '外包裝箱數' : '貨物件數'
+    $('#quantity-tip').textContent = byBox ? '請填整票的外箱總數，按箱計派送費' : '多件貨物請填寫總件數'
     elements.categoryDescription.textContent = option?.dataset.description
       ? `常见示例：${option.dataset.description}`
       : '请选择最接近的货物分类'
@@ -200,8 +207,9 @@
       category_id: Number(elements.category.value),
       weight: numberValue(elements.weight),
       volume: numberValue(elements.volume),
-      quantity: Math.max(1, Math.floor(numberValue(elements.quantity, 1))),
+      quantity: elements.category.selectedOptions[0]?.dataset.byBox ? numberValue(elements.quantity) : Math.max(1, Math.floor(numberValue(elements.quantity, 1))),
       extra_fee_data: {
+        same_day: $('#same-day').checked,
         type: '袋装',
         need_go_upstairs: needUpstairs,
         district: Number(elements.district.value),
@@ -219,6 +227,10 @@
 
   function validateRequest(data) {
     if (!data.category_id) return '请选择货物分类。'
+    if (elements.category.selectedOptions[0]?.dataset.byBox) {
+      if (!Number.isInteger(data.quantity) || data.quantity < 1) return '請填寫外包裝箱數。'
+      if (!data.weight) return '請填寫整票重量（公斤）。'
+    }
     if (!data.weight && !data.volume) return '请填写货物实重，或填写体积/长宽高。'
     if (!data.extra_fee_data.district) return '请选择香港收货行政区。'
     return ''
@@ -250,6 +262,7 @@
     return requestJson('/logistics_ai_agent/api/web-chat/self-quote', {
       method: 'POST', body: JSON.stringify({
         session_token: selfQuoteToken(), request_id: requestId,
+        same_day: data.extra_fee_data.same_day,
         category_id: data.category_id, weight: data.weight,
         volume: data.volume, quantity: data.quantity, district: extra.district,
         sub_district: extra.sub_district, need_go_upstairs: extra.need_go_upstairs === '1',

@@ -179,7 +179,7 @@
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import SurchargeEditor from '@/components/SurchargeEditor.vue'
 import SurchargeSummary from '@/components/SurchargeSummary.vue'
-import { onPullDownRefresh } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import { request } from '@/common/utils/request'   // ✅ 引入封装过的 request
 
 const list = ref([])
@@ -212,6 +212,7 @@ const editRules = {
   remark: []
 }
 
+onLoad(options => { if (options?.keyword) query.keyword = options.keyword })
 onMounted(() => { fetchData(); preloadNameMaps() })
 
 function defaultCustomerQuoteConfig() {
