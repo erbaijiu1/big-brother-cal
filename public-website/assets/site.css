@@ -14,7 +14,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 body {
   margin: 0;
   color: var(--ink);
@@ -97,10 +97,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   position: relative;
   min-height: 700px;
   overflow: hidden;
-  padding: clamp(76px, 10vw, 140px) clamp(24px, 7vw, 120px);
+  padding: clamp(52px, 6vw, 84px) clamp(24px, 7vw, 120px) clamp(64px, 8vw, 110px);
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(330px, .72fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(48px, 8vw, 130px);
   color: white;
   background:
@@ -285,8 +285,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .footer-main nav a:hover { color: var(--accent); }
 .footer-legal { padding-top: 20px; display: flex; justify-content: space-between; gap: 20px; color: rgba(255,255,255,.35); border-top: 1px solid rgba(255,255,255,.1); font-size: 10px; }
 
-.reveal-ready [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .75s ease, transform .75s cubic-bezier(.2,.8,.2,1); }
-.reveal-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+.reveal-ready [data-reveal] { opacity: 1; transform: translateY(18px); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.reveal-ready [data-reveal].is-visible { transform: translateY(0); }
 
 @keyframes hero-copy-in {
   from { opacity: 0; transform: translateY(28px); }
@@ -331,6 +331,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 720px) {
+  html { scroll-padding-top: 82px; }
   .site-header { min-height: 68px; padding: 10px 16px; }
   .brand-copy small { display: none; }
   .brand-copy strong { max-width: 160px; font-size: 12px; }

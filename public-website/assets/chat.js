@@ -22,6 +22,30 @@
   let sendingCount = 0
   let seenQuotes = new Set()
   let knownMessages = []
+  let historyAligned = false
+
+  // Cross-page anchors must work even without a stored conversation.
+  const entry = window.location?.hash
+  const target = ['#web-chat', '#quote'].includes(entry) && document.getElementById(entry.slice(1))
+  let userMoved = false
+  function alignEntry() {
+    if (!target || userMoved) return
+    window.requestAnimationFrame(() => {
+      if (userMoved || window.location.hash !== entry) return
+      const bottom = document.querySelector('.site-header').getBoundingClientRect().bottom
+      const delta = target.getBoundingClientRect().top - bottom - 12
+      if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: 'instant'})
+    })
+  }
+  if (target) {
+    for (const event of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'hashchange']) {
+      window.addEventListener(event, () => { userMoved = true }, {once: true, passive: true})
+    }
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) alignEntry()
+    }, {once: true})
+    document.fonts?.ready.then(alignEntry)
+  }
 
   function resizeInput() {
     input.style.height = 'auto'
@@ -77,6 +101,10 @@
     const mentionsWhatsApp = history.some(message => message.role === 'assistant' && /WhatsApp/i.test(message.content))
     quotePanel.hidden = !(hasQuote || data.handoff_required || mentionsWhatsApp)
     render(history)
+    if (!track && !historyAligned) {
+      historyAligned = true
+      alignEntry()
+    }
     const floating = document.getElementById('wa-contact-float')
     if (floating && customerNo) floating.href = window.logisticsHandoff.contact(customerNo).href
     for (const id of data.quote_ids || []) {

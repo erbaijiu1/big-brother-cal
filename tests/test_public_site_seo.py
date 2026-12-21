@@ -1,5 +1,6 @@
 import json
 import importlib.util
+import re
 import subprocess
 import sys
 import tempfile
@@ -67,22 +68,25 @@ class PublicSiteSeoTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
 
-            def page(name, canonical, robots=""):
+            def page(name, canonical, robots="", extra=""):
                 target = root / name / "index.html"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(
                     f'<link rel="canonical" href="{canonical}">'
-                    f'<meta name="robots" content="{robots}">', encoding="utf-8"
+                    f'<meta name="robots" content="{robots}">{extra}', encoding="utf-8"
                 )
 
-            page("", module.ORIGIN)
-            page("public", module.ORIGIN + "public/")
+            page("", module.ORIGIN, extra='<meta name="last-modified" content="2026-12-21">')
+            page("public", module.ORIGIN + "public/", extra="<p>內容更新：2026年12月5日</p>")
             page("account", module.ORIGIN + "account/")
             page("duplicate", module.ORIGIN + "public/")
             page("hidden", module.ORIGIN + "hidden/", "none")
+            for legal in ("logistics/privacy", "logistics/terms", "logistics/data-deletion"):
+                page(legal, module.ORIGIN + legal + "/")
             result = module.generate_sitemap(root)
-            self.assertIn(module.ORIGIN + "public/", result)
-            for name in ("account", "duplicate", "hidden"):
+            self.assertIn(f"<loc>{module.ORIGIN}</loc><lastmod>2026-12-21</lastmod>", result)
+            self.assertIn(f"<loc>{module.ORIGIN}public/</loc><lastmod>2026-12-05</lastmod>", result)
+            for name in ("account", "duplicate", "hidden", "logistics/privacy", "logistics/terms", "logistics/data-deletion"):
                 self.assertNotIn(module.ORIGIN + name + "/", result)
 
     def test_sitemap_pages_and_canonical_urls(self):
@@ -91,9 +95,25 @@ class PublicSiteSeoTest(unittest.TestCase):
             check=True,
         )
         sitemap = ElementTree.parse(SITE / "sitemap.xml")
-        urls = [element.text for element in sitemap.iter() if element.tag.endswith("}loc")]
+        url_nodes = [element for element in sitemap.iter() if element.tag.endswith("}url")]
+        urls = [
+            next(child.text for child in node if child.tag.endswith("}loc"))
+            for node in url_nodes
+        ]
         self.assertEqual(len(urls), len(set(urls)))
         self.assertIn(f"https://{DOMAIN}/logistics/guides/", urls)
+        for node in url_nodes:
+            lastmod = next((child.text for child in node if child.tag.endswith("}lastmod")), None)
+            self.assertIsNotNone(lastmod)
+            self.assertRegex(lastmod, r"^\d{4}-\d{2}-\d{2}$")
+        for legal_path in ("/logistics/privacy/", "/logistics/terms/", "/logistics/data-deletion/"):
+            legal_url = f"https://{DOMAIN}{legal_path}"
+            self.assertNotIn(legal_url, urls)
+            legal_page = local_page(legal_url)
+            self.assertTrue(legal_page.is_file())
+            legal_parser = PageParser()
+            legal_parser.feed(legal_page.read_text(encoding="utf-8"))
+            self.assertFalse(legal_parser.noindex)
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(urlparse(url).netloc, DOMAIN)
@@ -109,6 +129,12 @@ class PublicSiteSeoTest(unittest.TestCase):
                 if urlparse(url).path.startswith("/logistics/") and parser.schemas:
                     breadcrumb = next(s for s in parser.schemas if s.get("@type") == "BreadcrumbList")
                     self.assertEqual(breadcrumb["itemListElement"][-1]["item"], url)
+
+    def test_reveal_sections_stay_visible_on_initial_render(self):
+        css = (SITE / "assets/site.css").read_text(encoding="utf-8")
+        match = re.search(r"\.reveal-ready\s+\[data-reveal\]\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(match)
+        self.assertNotRegex(match.group(1), r"opacity\s*:\s*0(?:\D|$)")
 
     def test_guide_is_reachable_and_internal_pages_exist(self):
         homepage = PageParser()
