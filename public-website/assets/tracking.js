@@ -5,9 +5,10 @@
   const CONVERSION = ADS_ID + '/_zPtCPrnwsMdEMuCh61F'
   // Keep the existing stored choice for Google Ads.
   const STORAGE_KEY = 'logistics_measurement_consent_v2'
+  const PRODUCTION_HOSTS = new Set(['www.yjhcai.cn', 'dagehk.com', 'www.dagehk.com'])
   // Local development never sends real ads traffic.
   const production = window.location.protocol === 'https:' &&
-    window.location.hostname === 'www.dagehk.com'
+    PRODUCTION_HOSTS.has(window.location.hostname)
   const sent = new Set()
   let consent = 'granted'
   let initialized = false
@@ -44,19 +45,30 @@
     if (!production || consent !== 'granted' || initialized) return
     window.dataLayer = window.dataLayer || []
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments) }
-    window.gtag('consent', 'default', {
-      ad_storage: 'granted',
-      ad_user_data: 'granted',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    })
-    window.gtag('js', new Date())
-    window.gtag('config', ADS_ID, { allow_ad_personalization_signals: false })
-    const script = document.createElement('script')
-    script.async = true
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID
-    script.onerror = () => { console.warn('Google Ads 代码加载失败，不影响报价') }
-    document.head.appendChild(script)
+    if (window.__logisticsGtagLoaded) {
+      window.gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'denied',
+        analytics_storage: window.__logisticsGa4Id ? 'granted' : 'denied'
+      })
+      window.gtag('config', ADS_ID, { allow_ad_personalization_signals: false })
+    } else {
+      window.gtag('consent', 'default', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied'
+      })
+      window.gtag('js', new Date())
+      window.gtag('config', ADS_ID, { allow_ad_personalization_signals: false })
+      const script = document.createElement('script')
+      script.async = true
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID
+      script.onerror = () => { console.warn('Google Ads 代码加载失败，不影响报价') }
+      document.head.appendChild(script)
+      window.__logisticsGtagLoaded = true
+    }
     initialized = true
   }
 
@@ -73,7 +85,8 @@
       try {
         window.gtag('consent', 'update', {
           ad_storage: 'denied', ad_user_data: 'denied',
-          ad_personalization: 'denied', analytics_storage: 'denied'
+          ad_personalization: 'denied',
+          analytics_storage: window.__logisticsGa4Id ? 'granted' : 'denied'
         })
       } finally {
         window.location.reload()
@@ -109,7 +122,7 @@
   const WHATSAPP_CONVERSION_LABEL = ''
   function reportWhatsAppClick(kind) {
     if (!production || consent !== 'granted' || !initialized) return false
-    window.gtag('event', 'whatsapp_click', { handoff_type: kind === 'quote' ? 'quote' : 'contact' })
+    window.gtag('event', 'whatsapp_click', { send_to: ADS_ID, handoff_type: kind === 'quote' ? 'quote' : 'contact' })
     if (WHATSAPP_CONVERSION_LABEL && !sent.has('wa-click')) {
       window.gtag('event', 'conversion', { send_to: ADS_ID + '/' + WHATSAPP_CONVERSION_LABEL })
       sent.add('wa-click')
@@ -118,7 +131,7 @@
   }
   function reportChatStart() {
     if (!production || consent !== 'granted' || !initialized || sent.has('chat-start')) return false
-    window.gtag('event', 'ai_chat_start')
+    window.gtag('event', 'ai_chat_start', { send_to: ADS_ID })
     sent.add('chat-start')
     return true
   }

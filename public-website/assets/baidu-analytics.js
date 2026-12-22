@@ -1,11 +1,12 @@
 (() => {
   'use strict'
 
+  const PRODUCTION_HOSTS = new Set(['www.yjhcai.cn', 'dagehk.com', 'www.dagehk.com'])
   let loaded = false
 
   function initialize() {
     if (loaded || window.location.protocol !== 'https:' ||
-        window.location.hostname !== 'www.dagehk.com') return
+        !PRODUCTION_HOSTS.has(window.location.hostname)) return
     loaded = true
     window._hmt = window._hmt || []
     const script = document.createElement('script')

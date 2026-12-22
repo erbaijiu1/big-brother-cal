@@ -51,8 +51,8 @@
     <p>首页默认加载 Google Ads 的 Google 代码，用于衡量广告点击与有效报价请求之间的关系。Google 可能通过 Cookie、广告点击标识、页面地址、设备和网络信息以及转化事件进行衡量。我们不会在自定义转化事件中发送货物详情、姓名、电话号码或电子邮件；本阶段不启用增强型转化或个性化广告。</p>
     <p>您可以在首页页脚的“广告设置”中关闭或重新开启广告衡量。关闭不影响报价。我们使用浏览器本地存储记住您的选择；关闭后停止后续广告衡量，既有 Cookie 可通过浏览器设置清除，已发送的数据不会自动撤回。Google 可能在您所在地区之外处理数据，详情请参阅 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">Google 如何使用合作伙伴网站的数据</a>及其隐私政策。</p>
 
-    <h3>5. 百度统计</h3>
-    <p>本网站使用百度统计了解网站访问和页面使用情况。百度可能处理页面地址、访问时间、设备及网络信息，并使用 Cookie 或类似技术；成功报价事件也会向百度发送系统生成的报价编号，用于关联后台报价记录，不发送聊天内容或客户联系方式。该信息用于网站统计分析。百度统计不受首页 Google Ads 广告设置控制。</p>
+    <h3>5. 百度统计与 Google Analytics 4</h3>
+    <p>本网站使用百度统计和 Google Analytics 4（GA4）了解网站访问和页面使用情况。相关统计工具可能处理页面地址、访问时间、设备及网络信息，并使用 Cookie 或类似技术；成功报价事件也会向百度发送系统生成的报价编号，用于关联后台报价记录，但不会向 GA4 发送报价编号，也不会发送聊天内容或客户联系方式。GA4 已关闭 Google Signals 与个性化广告信号。该信息用于网站统计分析，不受首页 Google Ads 广告设置控制。</p>
     <h3 id="web-chat-privacy">6. AI 物流查詢</h3>
     <p>当您主动发送查询时，我们会处理并保存您提交的对话内容、匿名会话标识、AI 回复及报价信息，以提供多轮咨询、业务跟进和排查问题。对话相关信息可能由我们配置的大模型技术服务商处理。请勿提交身份证件、支付信息、完整收货地址等非必要资料。广告衡量默认开启，您可在首页广告设置中关闭。同一浏览器会保存匿名会话凭证，最长30天未使用后不再自动恢复；共用设备请主动开启新对话。自助报价也会保存业务报价及匿名标识。点击 WhatsApp 确认寄件时，相关货物、报价和业务编号会预填至 WhatsApp，只有您主动发送后才建立联系。客服可能关联您主动联系所用的号码以办理寄件。广告衡量开启时可记录咨询和点击事件，不发送货物、聊天内容或客户编号。关闭或重置浏览器会话不代表服务器历史记录被删除；可通过隐私联系邮箱申请处理。</p>
     <h2>三、信息使用目的</h2>
@@ -104,7 +104,8 @@
   <footer class="site-footer">
     <div class="footer-legal"><span>统一社会信用代码：91440300MA5HKM2W5Y</span><span>www.dagehk.com · © 2026 深圳市大哥物流有限公司</span></div>
   </footer>
-  <script src="/assets/baidu-analytics.js?v=1.0.1" defer></script>
-  <script src="/assets/analytics.js?v=1.0.2" defer></script>
+  <script src="/assets/ga4.js?v=1.0.0" defer></script>
+  <script src="/assets/baidu-analytics.js?v=1.0.2" defer></script>
+  <script src="/assets/analytics.js?v=1.0.3" defer></script>
 </body>
 </html>

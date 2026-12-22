@@ -10,7 +10,16 @@
     phone_click: { category: 'contact', action: 'phone_click', label: 'contact' },
     chat_start: { category: 'contact', action: 'chat_start', label: 'ai_chat' }
   }
+  const PRODUCTION_HOSTS = new Set(['www.yjhcai.cn', 'dagehk.com', 'www.dagehk.com'])
   const baiduSent = new Set()
+  const ga4Sent = new Set()
+
+  function isValidQuote(details) {
+    return Boolean(
+      details.request && Array.isArray(details.quotes) &&
+      details.quotes.some(q => Number.isFinite(Number(q?.total_price)) && Number(q.total_price) > 0)
+    )
+  }
 
   function trackEvent(name, details = {}) {
     if (!Object.prototype.hasOwnProperty.call(events, name)) return false
@@ -29,13 +38,51 @@
     }
 
     if (window.location.protocol !== 'https:' ||
-        window.location.hostname !== 'www.dagehk.com') return reported
+        !PRODUCTION_HOSTS.has(window.location.hostname)) return reported
+
+    try {
+      const ga4Id = window.__logisticsGa4Id
+      if (ga4Id && typeof window.gtag === 'function') {
+        let key = null
+        let params = null
+        if (name === 'quote_success') {
+          if (isValidQuote(details)) {
+            key = typeof details.quoteNo === 'string' && /^QUO-[A-F0-9]{16}$/.test(details.quoteNo)
+              ? 'quote-no:' + details.quoteNo : 'quote:' + JSON.stringify(details.request)
+            params = { send_to: ga4Id, quote_source: 'self_service' }
+          }
+        } else if (name === 'ai_quote_success') {
+          if (typeof details.quoteId === 'string' && /^\d+$/.test(details.quoteId)) {
+            key = 'ai-quote:' + details.quoteId
+            params = { send_to: ga4Id, quote_source: 'ai_chat' }
+          }
+        } else if (name === 'whatsapp_click') {
+          params = {
+            send_to: ga4Id,
+            handoff_type: details.kind === 'quote' ? 'quote' : 'contact',
+            page_path: window.location.pathname || '/'
+          }
+        } else if (name === 'phone_click') {
+          params = { send_to: ga4Id, page_path: window.location.pathname || '/' }
+        } else if (name === 'chat_start') {
+          key = 'chat-start'
+          params = { send_to: ga4Id }
+        }
+        if (params && (!key || !ga4Sent.has(key))) {
+          window.gtag('event', name, params)
+          if (key) ga4Sent.add(key)
+          reported = true
+        }
+      }
+    } catch (error) {
+      console.warn('GA4 reporting failed', error)
+    }
+
     try {
       if (!Array.isArray(window._hmt)) return reported
       let key = null
       if (name === 'quote_success') {
-        if (!details.request || !Array.isArray(details.quotes) ||
-            !details.quotes.some(q => Number.isFinite(Number(q?.total_price)) && Number(q.total_price) > 0)) return reported
+        if (!isValidQuote(details)) return reported
         key = typeof details.quoteNo === 'string' && /^QUO-[A-F0-9]{16}$/.test(details.quoteNo)
           ? 'quote-no:' + details.quoteNo : 'quote:' + JSON.stringify(details.request)
       }
@@ -63,6 +110,9 @@
   if (typeof document !== 'undefined') {
     document.addEventListener('click', event => {
       if (event.target?.closest?.('a[href^="tel:"]')) trackEvent('phone_click')
+      if (!window.logisticsHandoff && event.target?.closest?.('a[href^="https://wa.me/"]')) {
+        trackEvent('whatsapp_click', { kind: 'contact' })
+      }
     })
   }
 })()
