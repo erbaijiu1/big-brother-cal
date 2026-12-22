@@ -5,7 +5,7 @@
 
   function initialize() {
     if (loaded || window.location.protocol !== 'https:' ||
-        window.location.hostname !== 'www.yjhcai.cn') return
+        window.location.hostname !== 'www.dagehk.com') return
     loaded = true
     window._hmt = window._hmt || []
     const script = document.createElement('script')

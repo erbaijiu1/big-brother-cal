@@ -29,7 +29,7 @@
     }
 
     if (window.location.protocol !== 'https:' ||
-        window.location.hostname !== 'www.yjhcai.cn') return reported
+        window.location.hostname !== 'www.dagehk.com') return reported
     try {
       if (!Array.isArray(window._hmt)) return reported
       let key = null

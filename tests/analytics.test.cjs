@@ -5,7 +5,7 @@ const path = require('node:path')
 const vm = require('node:vm')
 const source = fs.readFileSync(path.join(__dirname, '../public-website/assets/analytics.js'), 'utf8')
 
-function setup({ consent = 'granted', host = 'www.yjhcai.cn', ads = null } = {}) {
+function setup({ consent = 'granted', host = 'www.dagehk.com', ads = null } = {}) {
   const window = {
     location: { protocol: 'https:', hostname: host },
     localStorage: { getItem: () => consent },

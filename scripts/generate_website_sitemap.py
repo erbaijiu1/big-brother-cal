@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 
 
 ROOT = Path(__file__).resolve().parents[1] / "public-website"
-ORIGIN = "https://www.yjhcai.cn/"
+ORIGIN = "https://www.dagehk.com/"
 EXCLUDED = {
     "admin",
     "api",

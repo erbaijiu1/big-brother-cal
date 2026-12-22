@@ -12,7 +12,7 @@ import unittest
 
 
 SITE = Path(__file__).resolve().parents[1] / "public-website"
-DOMAIN = "www.yjhcai.cn"
+DOMAIN = "www.dagehk.com"
 
 
 class PageParser(HTMLParser):

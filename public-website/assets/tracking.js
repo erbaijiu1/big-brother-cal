@@ -7,7 +7,7 @@
   const STORAGE_KEY = 'logistics_measurement_consent_v2'
   // Local development never sends real ads traffic.
   const production = window.location.protocol === 'https:' &&
-    window.location.hostname === 'www.yjhcai.cn'
+    window.location.hostname === 'www.dagehk.com'
   const sent = new Set()
   let consent = 'granted'
   let initialized = false

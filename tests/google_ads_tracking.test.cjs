@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const source = fs.readFileSync(path.join(__dirname, '../public-website/assets/tracking.js'), 'utf8')
 
-function setup(saved, hostname = 'www.yjhcai.cn') {
+function setup(saved, hostname = 'www.dagehk.com') {
   const nodes = new Map()
   const scripts = []
   let reloaded = false
