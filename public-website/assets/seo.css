@@ -206,3 +206,172 @@
 @media (max-width: 700px) {
   .seo-gallery, .seo-gallery-two { grid-template-columns: 1fr; }
 }
+
+/* Inverted-pyramid TL;DR & next-step decision block */
+.seo-tldr-card {
+  margin-bottom: 24px;
+  padding: 20px 22px;
+  border: 1px solid rgba(16, 44, 38, .16);
+  border-left: 4px solid #102c26;
+  border-radius: 12px;
+  background: #f5f0e4;
+}
+.seo-tldr-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #102c26;
+  color: #f1c75b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.seo-content .seo-tldr-summary {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #102c26;
+}
+.seo-content .seo-next-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: #165b49;
+}
+.seo-next-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.seo-next-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(16, 44, 38, .14);
+  border-radius: 10px;
+  background: #fffdf7;
+}
+.seo-next-when {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #102c26;
+}
+.seo-next-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #52665c;
+}
+.seo-next-btn {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: filter .15s ease, transform .15s ease;
+}
+.seo-next-btn:hover, .seo-next-btn:focus-visible { filter: brightness(0.95); text-decoration: none; }
+.seo-next-btn-gold { background: #f1c75b; color: #102c26 !important; }
+.seo-next-btn-dark { background: #102c26; color: #fffdf7 !important; }
+.seo-next-btn-wa { background: #087c4f; color: #fff !important; }
+
+/* Badged real-photo trust proof */
+.seo-proof-section { padding-bottom: 24px !important; margin-bottom: 24px !important; border-bottom: 0 !important; }
+.seo-figure-badged { position: relative; }
+.seo-photo-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 44, 38, .88);
+  color: #f1c75b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.35;
+  backdrop-filter: blur(4px);
+}
+
+/* Lightweight in-page jump bar */
+.seo-toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 12px 14px;
+  border: 1px solid rgba(16, 44, 38, .14);
+  border-radius: 10px;
+  background: #fffdf7;
+}
+.seo-toc-label { font-size: 13px; font-weight: 700; color: #52665c; margin-right: 4px; }
+.seo-toc a {
+  padding: 5px 12px;
+  border: 1px solid rgba(16, 44, 38, .12);
+  border-radius: 999px;
+  background: #f5f0e4;
+  color: #102c26;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.seo-toc a:hover, .seo-toc a:focus-visible { border-color: #165b49; color: #165b49; background: #eef4f0; }
+.seo-content section[id] { scroll-margin-top: 90px; }
+
+/* One-click copyable example box */
+.seo-example-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.seo-example-head small { margin-bottom: 0; }
+.seo-copy-btn {
+  padding: 5px 12px;
+  border: 1px solid #165b49;
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #165b49;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.seo-copy-btn:hover, .seo-copy-btn:focus-visible { background: #165b49; color: #fffdf7; }
+.seo-copy-btn.is-copied { background: #087c4f; border-color: #087c4f; color: #fff; }
+.seo-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(16, 44, 38, .16);
+  font-size: 13px;
+  font-weight: 700;
+}
+.seo-table td strong { color: #102c26; }
+
+@media (max-width: 900px) {
+  .seo-next-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .seo-tldr-card { padding: 16px; }
+}
