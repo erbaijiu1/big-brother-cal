@@ -53,6 +53,15 @@
     districtReady: false
   }
   let selfQuoteRetry = null
+  let quoteFormStarted = false
+
+  function markQuoteFormStart() {
+    if (quoteFormStarted) return
+    quoteFormStarted = true
+    try { window.logisticsAnalytics?.trackEvent('quote_form_start') } catch (_) {}
+  }
+  form.addEventListener('input', markQuoteFormStart, { once: true })
+  form.addEventListener('change', markQuoteFormStart, { once: true })
 
   function numberValue(input, fallback = 0) {
     const value = Number(input.value)
@@ -281,6 +290,7 @@
     const validationMessage = validateRequest(data)
     if (validationMessage) {
       setError(validationMessage)
+      try { window.logisticsAnalytics?.trackEvent('quote_submit', { result: 'validation_error' }) } catch (_) {}
       return
     }
 
@@ -305,10 +315,13 @@
         empty.textContent = '暫未匹配到可用報價，請聯絡客服確認。'
         elements.resultList.prepend(empty)
       }
+      const quoteOptions = quotes.flatMap(q => q.options || [])
+      const hasPositiveQuote = quoteOptions.some(o => Number.isFinite(Number(o?.total_price)) && Number(o.total_price) > 0)
+      try { window.logisticsAnalytics?.trackEvent('quote_submit', { result: hasPositiveQuote ? 'success' : 'empty' }) } catch (_) {}
       // Track only successfully persisted real quotes.
       try {
         window.logisticsAnalytics?.trackEvent('quote_success', {
-          request: data, quotes: quotes.flatMap(q => q.options || []),
+          request: data, quotes: quoteOptions,
           quoteNo: quotes[0]?.quote_no
         })
       } catch (trackingError) {
@@ -317,6 +330,7 @@
     } catch (error) {
       console.error('报价失败', error)
       setError('报价服务暂时不可用，请稍后重试或通过 WhatsApp 联系客服。')
+      try { window.logisticsAnalytics?.trackEvent('quote_submit', { result: 'api_error' }) } catch (_) {}
     } finally {
       elements.submit.disabled = false
       elements.submit.querySelector('span').textContent = previousLabel
@@ -327,12 +341,5 @@
     elements.results.hidden = true
   })
 
-  const floating = document.getElementById('wa-contact-float')
-  floating?.addEventListener('click', () => {
-    try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind: 'contact' }) } catch (_) {}
-  })
-  document.querySelector('.contact-links a[href^="https://wa.me/"]')?.addEventListener('click', () => {
-    try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind: 'contact' }) } catch (_) {}
-  })
   initializeQuote()
 })()

@@ -23,6 +23,8 @@
   let seenQuotes = new Set()
   let knownMessages = []
   let historyAligned = false
+  let userTurnCount = 0
+  let returningSession = false
 
   // Cross-page anchors must work even without a stored conversation.
   const entry = window.location?.hash
@@ -101,6 +103,9 @@
     const mentionsWhatsApp = history.some(message => message.role === 'assistant' && /WhatsApp/i.test(message.content))
     quotePanel.hidden = !(hasQuote || data.handoff_required || mentionsWhatsApp)
     render(history)
+    if (!userTurnCount) {
+      userTurnCount = history.filter(message => message.role === 'user').length
+    }
     if (!track && !historyAligned) {
       historyAligned = true
       alignEntry()
@@ -134,6 +139,7 @@
       if (!data) return
       if (data.status === 'FAILED') {
         status.textContent = '暫時未能處理此查詢，請重試或使用自助報價。'
+        if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'backend_failed' }) } catch (_) {}
         return
       }
       if (!['PENDING','PROCESSING'].includes(data.status)) {
@@ -144,6 +150,7 @@
       await new Promise(resolve => setTimeout(resolve, 2000))
     }
     status.textContent = '處理時間較長，重新整理本頁可查看回覆。'
+    if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'timeout' }) } catch (_) {}
   }
   form.addEventListener('submit', async event => {
     event.preventDefault()
@@ -151,7 +158,9 @@
     if (!content) return
     token ||= randomToken()
     save()
-    try { window.logisticsAnalytics?.trackEvent('chat_start') } catch (_) {}
+    userTurnCount += 1
+    try { window.logisticsAnalytics?.trackEvent('chat_start', { returning: returningSession }) } catch (_) {}
+    try { window.logisticsAnalytics?.trackEvent('chat_message_send', { turnIndex: userTurnCount }) } catch (_) {}
     input.value = ''
     resizeInput()
     sendMessage(content, crypto.randomUUID(), generation)
@@ -163,7 +172,10 @@
       await request('message', {session_token: token, request_id: requestId, content})
       if (current === generation) startMonitor(current, true)
     } catch (_) {
-      if (current === generation) status.textContent = '查詢服務暫時不可用，請重試。'
+      if (current === generation) {
+        status.textContent = '查詢服務暫時不可用，請重試。'
+        try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'send_failed' }) } catch (_) {}
+      }
     } finally {
       sendingCount--
       if (current === generation) send.disabled = false
@@ -173,7 +185,10 @@
     if (current !== generation || monitorTask) return
     const task = poll(current, track)
       .catch(() => {
-        if (current === generation) status.textContent = '查詢服務暫時不可用，請重試。'
+        if (current === generation) {
+          status.textContent = '查詢服務暫時不可用，請重試。'
+          if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'poll_failed' }) } catch (_) {}
+        }
       })
       .finally(() => {
         if (monitorTask === task) monitorTask = null
@@ -191,6 +206,8 @@
     token = null
     monitorTask = null
     seenQuotes.clear()
+    userTurnCount = 0
+    returningSession = false
     try { localStorage.removeItem(STORAGE); sessionStorage.removeItem(STORAGE); sessionStorage.removeItem('logistics_self_quote_v1') } catch (_) {}
     customerNo = null
     window.logisticsHandoff.renderChatHandoff(quotePanel, [], null)
@@ -210,6 +227,7 @@
     if (stored && /^[a-f0-9]{64}$/.test(stored.token) && (stored.expiresAt > Date.now() || (!stored.expiresAt && old))) {
       token = stored.token
       seenQuotes = new Set(stored.seenQuotes || [])
+      returningSession = true
       save()
       sessionStorage.removeItem(STORAGE)
       startMonitor(generation, false)

@@ -33,20 +33,21 @@
     lines.push('請問下一步如何安排寄件？')
     return lines.join('\n')
   }
-  function link(text, label, kind = 'contact') {
+  function link(text, label, kind = 'contact', position = 'other') {
     const node = document.createElement('a')
     node.className = 'wa-handoff'
     node.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
     node.target = '_blank'
     node.rel = 'noopener noreferrer'
     node.textContent = label
+    node.__waTracked = true
     node.addEventListener('click', () => {
-      try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind }) } catch (_) {}
+      try { window.logisticsAnalytics?.trackEvent('whatsapp_click', { kind, position }) } catch (_) {}
     })
     return node
   }
-  function contact(customerNo, label = 'WhatsApp 聯絡客服') {
-    return link('你好，我想查詢內地至香港物流。' + (customerNo ? '\n客戶編號：' + customerNo : ''), label)
+  function contact(customerNo, label = 'WhatsApp 聯絡客服', position = 'other') {
+    return link('你好，我想查詢內地至香港物流。' + (customerNo ? '\n客戶編號：' + customerNo : ''), label, 'contact', position)
   }
   function shippingSteps() {
     const details = document.createElement('details')
@@ -88,7 +89,7 @@
       row.textContent = assumption
       card.append(row)
     }
-    card.append(notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote'))
+    card.append(notice, link(messageFor(quote, option), quote.expired ? 'WhatsApp 重新核價' : cta, 'quote', 'quote_card'))
     const handoffHint = document.createElement('small')
     handoffHint.textContent = '點擊後會帶上報價資料，客服將協助確認。'
     card.append(handoffHint)
@@ -108,7 +109,7 @@
         .reduce((best, option) => !best || Number(option.total_price) < Number(best.total_price) ? option : best, null)
       if (cheapest) parent.append(quoteCard(quote, cheapest))
     }
-    if (!parent.childElementCount) parent.append(contact(customerNo))
+    if (!parent.childElementCount) parent.append(contact(customerNo, undefined, 'quote_card'))
   }
   function renderChatHandoff(parent, quotes, customerNo) {
     const previousSteps = parent.querySelector('.wa-steps')
@@ -118,8 +119,8 @@
       .filter(item => Number(item.total_price) > 0)
       .reduce((best, item) => !best || Number(item.total_price) < Number(best.total_price) ? item : best, null)
     parent.append(option
-      ? link(messageFor(quote, option), 'WhatsApp 聯絡客服', 'quote')
-      : contact(customerNo))
+      ? link(messageFor(quote, option), 'WhatsApp 聯絡客服', 'quote', 'chat_handoff')
+      : contact(customerNo, undefined, 'chat_handoff'))
     if (option && !quote.expired) parent.append(previousSteps || shippingSteps())
   }
   window.logisticsHandoff = Object.freeze({messageFor, link, contact, quoteCard, renderQuotes, renderChatHandoff})

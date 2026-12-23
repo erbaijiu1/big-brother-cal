@@ -105,4 +105,60 @@ test('analytics.js auto-tracks WhatsApp clicks on SEO pages without logisticsHan
   assert.equal(ga4Events.length, 1)
   assert.equal(ga4Events[0][1], 'whatsapp_click')
   assert.equal(ga4Events[0][2].page_path, '/logistics/')
+  assert.equal(ga4Events[0][2].click_position, 'other')
+})
+
+test('analytics.js tracks footer WhatsApp with handoff present, skips __waTracked, and records P1/P2 funnel events', () => {
+  const env = createEnv({ hostname: 'www.dagehk.com', pathname: '/' })
+  env.window.logisticsHandoff = {}
+  vm.runInNewContext(ga4Source, { window: env.window, document: env.document, console })
+  vm.runInNewContext(analyticsSource, { window: env.window, document: env.document, console })
+
+  const clickHandler = env.listeners.find(item => item.type === 'click').fn
+  const footerWaLink = { closest: selector => selector.includes('footer') ? {} : null }
+  clickHandler({ target: { closest: selector => selector === 'a[href^="https://wa.me/"]' ? footerWaLink : null } })
+
+  const trackedHandoffLink = { __waTracked: true }
+  clickHandler({ target: { closest: selector => selector === 'a[href^="https://wa.me/"]' ? trackedHandoffLink : null } })
+
+  clickHandler({ target: { closest: selector => selector === 'a[href^="mailto:"]' ? {} : null } })
+
+  const ctaLink = {
+    getAttribute: name => name === 'href' ? '/#web-chat' : null,
+    closest: selector => selector === '.seo-hero' ? {} : null
+  }
+  clickHandler({ target: { closest: selector => selector.includes('#web-chat') ? ctaLink : null } })
+
+  assert.equal(env.window.logisticsAnalytics.trackEvent('chat_message_send', { turnIndex: 1 }), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('chat_message_send', { turnIndex: 2 }), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('chat_error', { stage: 'send_failed' }), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('chat_error', { stage: 'arbitrary-secret' }), false)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('quote_form_start'), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('quote_form_start'), false)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('quote_submit', { result: 'validation_error' }), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('quote_submit', { result: 'success' }), true)
+  assert.equal(env.window.logisticsAnalytics.trackEvent('quote_submit', { result: 'bad-status' }), false)
+
+  const ga4Events = env.window.dataLayer.filter(item => item[0] === 'event' && item[2]?.send_to === 'G-SJFW3DRNHQ')
+  assert.deepEqual(Array.from(ga4Events, item => item[1]), [
+    'whatsapp_click',
+    'email_click',
+    'cta_click',
+    'chat_message_send',
+    'chat_message_send',
+    'chat_error',
+    'quote_form_start',
+    'quote_submit',
+    'quote_submit'
+  ])
+  assert.equal(ga4Events[0][2].click_position, 'footer')
+  assert.equal(ga4Events[2][2].cta_target, 'web_chat')
+  assert.equal(ga4Events[2][2].cta_position, 'seo_hero')
+  assert.equal(ga4Events[3][2].turn_index, 1)
+  assert.equal(ga4Events[4][2].turn_index, 2)
+  assert.equal(ga4Events[5][2].error_stage, 'send_failed')
+  assert.equal(ga4Events[7][2].submit_result, 'validation_error')
+  assert.equal(ga4Events[8][2].submit_result, 'success')
+  // Only whatsapp_click should be forwarded to Baidu; GA4-only funnel events must not pollute Baidu.
+  assert.equal(env.window._hmt.length, 1)
 })
