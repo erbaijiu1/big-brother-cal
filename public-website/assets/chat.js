@@ -19,7 +19,43 @@
   const API = '/logistics_ai_agent/api/web-chat/'
   let token = null, generation = 0
   let monitorTask = null
+  let progressTimer = null, progressStartedAt = 0
   let sendingCount = 0
+  const PROGRESS_STAGES = [
+    [0, '收到您的需求，正在核對貨類與路線…'],
+    [5000, '正在核算中港運費與香港派送明細…'],
+    [11000, '正在整理報價回覆，請稍候片刻…'],
+    [18000, '查詢資料較細，正在為您核實中；如趕時間亦可直接點 WhatsApp 聯絡客服…']
+  ]
+  function setStatus(text, loading = false) {
+    status.className = loading ? 'is-loading' : ''
+    status.textContent = text
+  }
+  function stopProgress() {
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null }
+    progressStartedAt = 0
+  }
+  function scheduleProgress(activeGeneration) {
+    if (activeGeneration !== generation) { stopProgress(); return }
+    const elapsed = Date.now() - progressStartedAt
+    let message = PROGRESS_STAGES[0][1]
+    let nextThreshold = null
+    for (const [threshold, text] of PROGRESS_STAGES) {
+      if (elapsed >= threshold) message = text
+      else if (nextThreshold === null) nextThreshold = threshold
+    }
+    setStatus(message, true)
+    if (nextThreshold !== null) {
+      progressTimer = setTimeout(() => scheduleProgress(activeGeneration), nextThreshold - elapsed + 20)
+    } else {
+      progressTimer = null
+    }
+  }
+  function startProgress(activeGeneration) {
+    if (progressStartedAt) return
+    progressStartedAt = Date.now()
+    scheduleProgress(activeGeneration)
+  }
   let seenQuotes = new Set()
   let knownMessages = []
   let historyAligned = false
@@ -138,18 +174,21 @@
       }
       if (!data) return
       if (data.status === 'FAILED') {
-        status.textContent = '暫時未能處理此查詢，請重試或使用自助報價。'
+        stopProgress()
+        setStatus('暫時未能處理此查詢，請重試或使用自助報價。', false)
         if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'backend_failed' }) } catch (_) {}
         return
       }
       if (!['PENDING','PROCESSING'].includes(data.status)) {
-        status.textContent = ''
+        stopProgress()
+        setStatus('', false)
         return
       }
-      status.textContent = '收到您的需求了，正在幫您仔細查看…'
+      startProgress(activeGeneration)
       await new Promise(resolve => setTimeout(resolve, 2000))
     }
-    status.textContent = '處理時間較長，重新整理本頁可查看回覆。'
+    stopProgress()
+    setStatus('處理時間較長，重新整理本頁可查看回覆。', false)
     if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'timeout' }) } catch (_) {}
   }
   form.addEventListener('submit', async event => {
@@ -167,13 +206,15 @@
   })
   async function sendMessage(content, requestId, current) {
     sendingCount++
-    status.textContent = '正在发送查询…'
+    stopProgress()
+    setStatus('正在傳送查詢…', true)
     try {
       await request('message', {session_token: token, request_id: requestId, content})
       if (current === generation) startMonitor(current, true)
     } catch (_) {
       if (current === generation) {
-        status.textContent = '查詢服務暫時不可用，請重試。'
+        stopProgress()
+        setStatus('查詢服務暫時不可用，請重試。', false)
         try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'send_failed' }) } catch (_) {}
       }
     } finally {
@@ -186,7 +227,8 @@
     const task = poll(current, track)
       .catch(() => {
         if (current === generation) {
-          status.textContent = '查詢服務暫時不可用，請重試。'
+          stopProgress()
+          setStatus('查詢服務暫時不可用，請重試。', false)
           if (track) try { window.logisticsAnalytics?.trackEvent('chat_error', { stage: 'poll_failed' }) } catch (_) {}
         }
       })
@@ -215,7 +257,8 @@
     const floating = document.getElementById('wa-contact-float')
     if (floating) floating.href = window.logisticsHandoff.contact(null).href
     render([])
-    status.textContent = ''
+    stopProgress()
+    setStatus('', false)
     input.value = ''
     resizeInput()
     input.focus()
