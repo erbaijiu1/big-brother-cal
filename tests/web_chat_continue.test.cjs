@@ -86,7 +86,7 @@ test('processing status shows animated loading state and clears cleanly on compl
   for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve))
   const status = nodes.get('web-chat-status')
   assert.equal(status.className, 'is-loading')
-  assert.equal(status.textContent, '收到您的需求，正在核對貨類與路線…')
+  assert.equal(status.textContent, '收到您的需求，正在核對貨類與路線')
   // Trigger the poll timer (2000ms) so the second response completes and clears status/timers.
   const pollEntry = [...timers.entries()].find(([, entry]) => entry.delay === 2000)
   assert.ok(pollEntry, 'poll timer should be scheduled')

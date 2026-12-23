@@ -27,15 +27,18 @@ html:has(#web-chat:target, #quote:target) {scroll-behavior:auto}
 .web-chat button:disabled {opacity:.55;cursor:not-allowed}
 .web-chat #web-chat-status {margin:10px 0;font-size:.8125rem;color:#405d53;line-height:1.6}
 .web-chat #web-chat-status:empty {display:none}
-.web-chat #web-chat-status.is-loading {display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#f0f5f2;color:#165b49;font-weight:500}
-.web-chat #web-chat-status.is-loading::before {content:"";flex:0 0 auto;width:5px;height:5px;margin-right:16px;border-radius:50%;background:#165b49;box-shadow:8px 0 0 #9db5a8,16px 0 0 #9db5a8;animation:web-chat-dots 1.2s infinite ease-in-out}
-@keyframes web-chat-dots {
-  0%,100% {background:#165b49;box-shadow:8px 0 0 #9db5a8,16px 0 0 #9db5a8}
-  33% {background:#9db5a8;box-shadow:8px 0 0 #165b49,16px 0 0 #9db5a8}
-  66% {background:#9db5a8;box-shadow:8px 0 0 #9db5a8,16px 0 0 #165b49}
+.web-chat #web-chat-status.is-loading {display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;background:#f0f5f2;color:#165b49;font-weight:500}
+.web-chat #web-chat-status.is-loading::before {content:"";flex:0 0 auto;width:14px;height:14px;margin-right:8px;border:2px solid #b9cfc4;border-top-color:#165b49;border-radius:50%;box-sizing:border-box;animation:web-chat-spin .75s linear infinite}
+.web-chat #web-chat-status.is-loading::after {content:"...";display:inline-block;flex:0 0 auto;width:1.35em;margin-left:2px;letter-spacing:1px;overflow:hidden;vertical-align:bottom;animation:web-chat-ellipsis 1.2s step-end infinite}
+@keyframes web-chat-spin {to {transform:rotate(360deg)}}
+@keyframes web-chat-ellipsis {
+  0% {clip-path:inset(0 67% 0 0)}
+  33.33% {clip-path:inset(0 33% 0 0)}
+  66.66%,100% {clip-path:inset(0 0 0 0)}
 }
 @media (prefers-reduced-motion:reduce) {
-  .web-chat #web-chat-status.is-loading::before {animation:none;box-shadow:8px 0 0 #165b49,16px 0 0 #165b49}
+  .web-chat #web-chat-status.is-loading::before {animation:none}
+  .web-chat #web-chat-status.is-loading::after {animation:none;clip-path:none}
 }
 .web-chat-footer {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:12px;font-size:12px;line-height:1.65;color:#64756c}
 .web-chat-privacy {flex:1 1 220px;margin:0}

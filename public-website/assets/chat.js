@@ -22,10 +22,10 @@
   let progressTimer = null, progressStartedAt = 0
   let sendingCount = 0
   const PROGRESS_STAGES = [
-    [0, '收到您的需求，正在核對貨類與路線…'],
-    [5000, '正在核算中港運費與香港派送明細…'],
-    [11000, '正在整理報價回覆，請稍候片刻…'],
-    [18000, '查詢資料較細，正在為您核實中；如趕時間亦可直接點 WhatsApp 聯絡客服…']
+    [0, '收到您的需求，正在核對貨類與路線'],
+    [5000, '正在核算中港運費與香港派送明細'],
+    [11000, '正在整理報價回覆，請稍候片刻'],
+    [18000, '查詢資料較細，正在為您核實中；如趕時間亦可直接點 WhatsApp 聯絡客服']
   ]
   function setStatus(text, loading = false) {
     status.className = loading ? 'is-loading' : ''
@@ -207,7 +207,7 @@
   async function sendMessage(content, requestId, current) {
     sendingCount++
     stopProgress()
-    setStatus('正在傳送查詢…', true)
+    setStatus('正在傳送查詢', true)
     try {
       await request('message', {session_token: token, request_id: requestId, content})
       if (current === generation) startMonitor(current, true)
