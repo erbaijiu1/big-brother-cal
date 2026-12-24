@@ -1,0 +1,186 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
+
+const ROOT = path.resolve(__dirname, '..')
+const SCRIPT_PATH = path.join(ROOT, 'public-website/assets/seo-page.js')
+const LOGISTICS_DIR = path.join(ROOT, 'public-website/logistics')
+
+const BUSINESS_PAGES = [
+  'sams-club-frozen-food-to-hong-kong/index.html',
+  'sams-club-xiaohongshu-frozen-food-hong-kong/index.html',
+  'frozen-food-consolidation-hong-kong/index.html',
+  'cold-chain-freight-cost-hong-kong/index.html',
+  'china-hong-kong-cold-chain/index.html',
+  'online-food-cold-chain-hong-kong/index.html',
+  'food-transport-hong-kong/index.html',
+  'food-shipping-guide-hong-kong/index.html',
+  'b2b-cold-chain-ltl-vs-ftl-hong-kong/index.html',
+  'index.html',
+  'guides/index.html',
+  'mainland-hong-kong-parcel-consolidation/index.html',
+  'online-shopping-shipping-to-hong-kong/index.html',
+  'shenzhen-hong-kong-freight/index.html',
+]
+
+function loadSeoPageHarness(targetText) {
+  const listeners = {}
+  const copied = []
+  const timers = []
+
+  const buttonFactory = attrs => ({
+    attrs,
+    dataset: {},
+    textContent: '一鍵複製填寫模板',
+    classList: {
+      toggle() {},
+      remove() {},
+    },
+    hasAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(this.attrs, name)
+    },
+    getAttribute(name) {
+      return this.hasAttribute(name) ? this.attrs[name] : null
+    },
+  })
+
+  const context = {
+    document: {
+      addEventListener(type, fn) {
+        listeners[type] = fn
+      },
+      getElementById(id) {
+        if (id === 'copy-prompt') return { textContent: targetText }
+        return null
+      },
+      createElement() {
+        return {
+          value: '',
+          style: {},
+          setAttribute() {},
+          select() {},
+        }
+      },
+      body: {
+        appendChild() {},
+        removeChild() {},
+      },
+      execCommand() {
+        return true
+      },
+    },
+    navigator: {
+      clipboard: {
+        writeText(text) {
+          copied.push(text)
+          return Promise.resolve()
+        },
+      },
+    },
+    setTimeout(fn) {
+      timers.push(fn)
+      return timers.length
+    },
+    clearTimeout() {},
+  }
+
+  vm.runInNewContext(fs.readFileSync(SCRIPT_PATH, 'utf8'), context, { filename: SCRIPT_PATH })
+
+  return {
+    copied,
+    async clickButton(attrs) {
+      const btn = buttonFactory(attrs)
+      const event = {
+        target: {
+          closest(selector) {
+            const hasTemplate = btn.hasAttribute('data-copy-template')
+            const hasTarget = btn.hasAttribute('data-copy-target')
+            if (selector.includes('[data-copy-template]') && hasTemplate) return btn
+            if (selector.includes('[data-copy-target]') && hasTarget) return btn
+            return null
+          },
+        },
+      }
+      listeners.click(event)
+      await new Promise(resolve => setImmediate(resolve))
+      return btn
+    },
+  }
+}
+
+test('seo-page.js prefers data-copy-template over data-copy-target', async () => {
+  const harness = loadSeoPageHarness('「示例訂單：2 箱 16 公斤將軍澳」')
+  const template = '山姆凍品查詢｜貨品：【 】｜總重：【 ／未確認】｜香港地區：【 】'
+
+  const btn = await harness.clickButton({
+    'data-copy-target': 'copy-prompt',
+    'data-copy-template': template,
+  })
+
+  assert.deepEqual(harness.copied, [template])
+  assert.equal(btn.textContent, '已複製 ✓')
+})
+
+test('seo-page.js falls back to data-copy-target when data-copy-template is omitted', async () => {
+  const harness = loadSeoPageHarness('「示例文字內容」')
+
+  const btn = await harness.clickButton({
+    'data-copy-target': 'copy-prompt',
+  })
+
+  assert.deepEqual(harness.copied, ['示例文字內容'])
+  assert.equal(btn.textContent, '已複製 ✓')
+})
+
+test('all 14 logistics business pages expose blank fill-in templates and load seo-page.js?v=1.0.1', () => {
+  const forbiddenExamples = ['16 公斤', '將軍澳', '乾木耳', '沙田', '觀塘']
+
+  for (const relPath of BUSINESS_PAGES) {
+    const html = fs.readFileSync(path.join(LOGISTICS_DIR, relPath), 'utf8')
+    assert.match(html, /<script src="\/assets\/seo-page\.js\?v=1\.0\.1" defer><\/script>/, `${relPath} must load seo-page.js?v=1.0.1`)
+    assert.match(html, /一鍵複製填寫模板/, `${relPath} must update copy button label`)
+    assert.doesNotMatch(html, /一鍵複製範本/, `${relPath} must not keep old button label`)
+
+    const match = html.match(/data-copy-template="([^"]+)"/)
+    assert.ok(match, `${relPath} must define data-copy-template`)
+    const template = match[1]
+    assert.ok(template.includes('【 】'), `${relPath} template must include blank 【 】 placeholder`)
+
+    for (const bad of forbiddenExamples) {
+      assert.equal(template.includes(bad), false, `${relPath} template must not include example value "${bad}"`)
+    }
+  }
+})
+
+test('sams-club page separates raw seafood from Cap. 132AK and syncs FAQPage JSON-LD', () => {
+  const html = fs.readFileSync(
+    path.join(LOGISTICS_DIR, 'sams-club-frozen-food-to-hong-kong/index.html'),
+    'utf8'
+  )
+
+  const row4Match = html.match(/<th scope="row">冰鮮／急凍生肉、牛扒及蛋類（高風險）<\/th>[\s\S]*?<\/tr>/)
+  assert.ok(row4Match, 'Row 4 for raw meat/eggs must exist')
+  assert.equal(row4Match[0].includes('生海鮮'), false, 'Row 4 must not include 生海鮮 under Cap. 132AK')
+
+  const row5Match = html.match(/<th scope="row">冰鮮／急凍生海鮮及水產（須逐項核實）<\/th>[\s\S]*?<\/tr>/)
+  assert.ok(row5Match, 'Row 5 for raw seafood must exist')
+  assert.ok(row5Match[0].includes('不屬第 132AK 章'))
+
+  const ldScripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  const faqLd = ldScripts.map(m => JSON.parse(m[1])).find(data => data['@type'] === 'FAQPage')
+  assert.ok(faqLd, 'FAQPage JSON-LD must exist')
+
+  const visibleFaqs = [...html.matchAll(/<details class="seo-faq"[^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="seo-faq-answer"><p>([\s\S]*?)<\/p><\/div>\s*<\/details>/g)]
+  assert.equal(faqLd.mainEntity.length, visibleFaqs.length)
+
+  visibleFaqs.forEach((m, idx) => {
+    assert.equal(faqLd.mainEntity[idx].name, m[1].trim(), `FAQ #${idx + 1} question mismatch`)
+    assert.equal(faqLd.mainEntity[idx].acceptedAnswer.text, m[2].trim(), `FAQ #${idx + 1} answer mismatch`)
+  })
+  assert.ok(faqLd.mainEntity[1].acceptedAnswer.text.includes('不屬第 132AK 章'))
+  assert.ok(faqLd.mainEntity[1].acceptedAnswer.text.includes('魚、蝦、蟹、貝類'))
+})

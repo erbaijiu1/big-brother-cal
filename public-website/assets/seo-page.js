@@ -39,12 +39,17 @@
   }
 
   document.addEventListener('click', event => {
-    const button = event.target?.closest?.('.seo-copy-btn[data-copy-target]')
+    const button = event.target?.closest?.('.seo-copy-btn[data-copy-template], .seo-copy-btn[data-copy-target]')
     if (!button) return
-    const targetId = button.getAttribute('data-copy-target')
-    const target = targetId ? document.getElementById(targetId) : null
-    if (!target) return
-    const text = normalizePrompt(target.textContent)
+    let text = ''
+    if (button.hasAttribute('data-copy-template')) {
+      text = normalizePrompt(button.getAttribute('data-copy-template'))
+    } else {
+      const targetId = button.getAttribute('data-copy-target')
+      const target = targetId ? document.getElementById(targetId) : null
+      if (!target) return
+      text = normalizePrompt(target.textContent)
+    }
     if (!text) return
 
     if (!button.dataset.originalLabel) {
