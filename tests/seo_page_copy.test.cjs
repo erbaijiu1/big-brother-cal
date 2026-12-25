@@ -205,3 +205,28 @@ test('sams-club page separates raw seafood from Cap. 132AK and syncs FAQPage JSO
   assert.ok(faqLd.mainEntity[1].acceptedAnswer.text.includes('不屬第 132AK 章'))
   assert.ok(faqLd.mainEntity[1].acceptedAnswer.text.includes('魚、蝦、蟹、貝類'))
 })
+
+test('faq page syncs 12 Q&As with FAQPage JSON-LD and follows confirmed facts', () => {
+  const html = fs.readFileSync(path.join(LOGISTICS_DIR, 'faq/index.html'), 'utf8')
+  const ldScripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  const faqLd = ldScripts.map(m => JSON.parse(m[1])).find(data => data['@type'] === 'FAQPage')
+  assert.ok(faqLd, 'FAQPage JSON-LD must exist')
+
+  const visibleSummaries = [...html.matchAll(/<details class="seo-faq"[^>]*>\s*<summary>([\s\S]*?)<\/summary>/g)].map(m => m[1].trim())
+  assert.equal(faqLd.mainEntity.length, 12)
+  assert.equal(visibleSummaries.length, 12)
+  visibleSummaries.forEach((summary, idx) => {
+    assert.equal(faqLd.mainEntity[idx].name, summary, `FAQ #${idx + 1} summary mismatch`)
+  })
+
+  for (const required of ['不支持配送至香港', 'AlipayHK', '最快 1–2 日', '按需協助補冰', '不屬第 132AK 章', '<ol class="seo-flowchart"']) {
+    assert.ok(html.includes(required), `faq page must include "${required}"`)
+  }
+  assert.match(html, /<link rel="stylesheet" href="\/assets\/seo\.css\?v=1\.2\.1">/)
+  const flowSteps = [...html.matchAll(/<span class="seo-flow-step">(\d+)<\/span>/g)].map(m => m[1])
+  assert.deepEqual(flowSteps, ['01', '02', '03', '04'])
+  for (const forbidden of ['FPS', '全部買到', '**', 'seo-tldr-card', 'sec-template', 'seo-cta-band']) {
+    assert.equal(html.includes(forbidden), false, `faq page must not include "${forbidden}"`)
+  }
+  assert.equal(/\bAI\b/.test(html), false, 'faq page must not contain standalone AI wording')
+})
