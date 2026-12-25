@@ -136,22 +136,43 @@ test('seo-page.js falls back to data-copy-target when data-copy-template is omit
   assert.equal(btn.textContent, '已複製 ✓')
 })
 
-test('all 14 logistics business pages expose blank fill-in templates and load seo-page.js?v=1.0.1', () => {
-  const forbiddenExamples = ['16 公斤', '將軍澳', '乾木耳', '沙田', '觀塘']
+test('all 14 logistics business pages copy blank fill-in templates via seo-page.js?v=1.0.1', async () => {
+  const forbiddenExamples = ['16 公斤', '8 公斤', '將軍澳', '乾木耳', '沙田', '觀塘']
 
   for (const relPath of BUSINESS_PAGES) {
     const html = fs.readFileSync(path.join(LOGISTICS_DIR, relPath), 'utf8')
     assert.match(html, /<script src="\/assets\/seo-page\.js\?v=1\.0\.1" defer><\/script>/, `${relPath} must load seo-page.js?v=1.0.1`)
-    assert.match(html, /一鍵複製填寫模板/, `${relPath} must update copy button label`)
-    assert.doesNotMatch(html, /一鍵複製範本/, `${relPath} must not keep old button label`)
 
-    const match = html.match(/data-copy-template="([^"]+)"/)
-    assert.ok(match, `${relPath} must define data-copy-template`)
-    const template = match[1]
-    assert.ok(template.includes('【 】'), `${relPath} template must include blank 【 】 placeholder`)
+    const btnMatch = html.match(/<button\b[^>]*class="[^"]*\bseo-copy-btn\b[^"]*"[^>]*>/)
+    assert.ok(btnMatch, `${relPath} must include a .seo-copy-btn button`)
+    const btnTag = btnMatch[0]
+    const attrs = {}
+    for (const m of btnTag.matchAll(/\b(data-copy-(?:target|template))="([^"]*)"/g)) {
+      attrs[m[1]] = m[2]
+    }
+    assert.ok(
+      Object.prototype.hasOwnProperty.call(attrs, 'data-copy-target') ||
+        Object.prototype.hasOwnProperty.call(attrs, 'data-copy-template'),
+      `${relPath} copy button must define data-copy-target or data-copy-template`
+    )
+
+    const promptMatch = html.match(/<p id="copy-prompt">([\s\S]*?)<\/p>/)
+    assert.ok(promptMatch, `${relPath} must keep #copy-prompt example visible`)
+    const promptText = promptMatch[1].trim()
+    const normalizedPrompt = promptText.startsWith('「') && promptText.endsWith('」')
+      ? promptText.slice(1, -1).trim()
+      : promptText
+
+    const harness = loadSeoPageHarness(promptText)
+    await harness.clickButton(attrs)
+
+    assert.equal(harness.copied.length, 1, `${relPath} must copy exactly one string`)
+    const copiedText = harness.copied[0]
+    assert.ok(copiedText.includes('【 】'), `${relPath} copied text must include blank 【 】 placeholder`)
+    assert.notEqual(copiedText, normalizedPrompt, `${relPath} must not copy the #copy-prompt example verbatim`)
 
     for (const bad of forbiddenExamples) {
-      assert.equal(template.includes(bad), false, `${relPath} template must not include example value "${bad}"`)
+      assert.equal(copiedText.includes(bad), false, `${relPath} copied text must not include example value "${bad}"`)
     }
   }
 })
