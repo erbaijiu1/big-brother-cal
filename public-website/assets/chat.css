@@ -98,5 +98,6 @@ html:has(#web-chat:target, #quote:target) {scroll-behavior:auto}
 #web-chat-quotes:has(.wa-steps) .wa-handoff {float:left;width:calc(100% - 88px);padding-inline:4px}
 #web-chat-quotes .wa-steps summary {width:84px;margin-left:auto;text-align:right}
 @media(max-width:350px){#web-chat-quotes:has(.wa-steps) .wa-handoff{font-size:12px}}
-.wa-floating{position:fixed;right:16px;bottom:18px;z-index:30;box-shadow:0 3px 15px #0003}
-@media(max-width:600px){.wa-floating{position:static;box-shadow:none;margin:10px 0}}
+.wa-floating{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:90;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.24)}
+.home-page .site-footer{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+@media(max-width:600px){.wa-floating{right:14px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));padding:9px 15px;font-size:14px}}

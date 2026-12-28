@@ -230,3 +230,16 @@ test('faq page syncs 12 Q&As with FAQPage JSON-LD and follows confirmed facts', 
   }
   assert.equal(/\bAI\b/.test(html), false, 'faq page must not contain standalone AI wording')
 })
+
+test('floating WhatsApp button stays fixed on mobile H5', () => {
+  const chatCss = fs.readFileSync(path.join(ROOT, 'public-website/assets/chat.css'), 'utf8')
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'public-website/index.html'), 'utf8')
+
+  assert.equal(
+    /\.wa-floating\s*\{[^}]*position\s*:\s*static/.test(chatCss),
+    false,
+    'chat.css must not reset .wa-floating to position:static on mobile'
+  )
+  assert.match(chatCss, /\.wa-floating\{[^}]*position:fixed/)
+  assert.match(indexHtml, /<link rel="stylesheet" href="\/assets\/chat\.css\?v=1\.4\.8">/)
+})
