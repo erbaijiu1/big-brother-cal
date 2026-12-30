@@ -59,6 +59,10 @@
     return 'other'
   }
 
+  // Record only the fixed guide entry, never free text or a WhatsApp URL.
+  const inquiries = new Set(['food', 'homemade', 'cooked', 'cold', 'frozen', 'online', 'meat', 'ambient', 'chilled'])
+  const entry = window.location.search ? new URLSearchParams(window.location.search).get('inquiry') : null
+
   function detectCtaTarget(link) {
     const raw = (typeof link?.getAttribute === 'function' ? link.getAttribute('href') : '') || link?.href || ''
     if (raw.endsWith('#web-chat')) return 'web_chat'
@@ -145,6 +149,8 @@
           }
         }
         if (params && (!key || !ga4Sent.has(key))) {
+          const source = details.inquiry || entry
+          if (inquiries.has(source)) params.inquiry_source = source
           window.gtag('event', name, params)
           if (key) ga4Sent.add(key)
           reported = true
@@ -188,6 +194,7 @@
   if (typeof document !== 'undefined') {
     const CTA_SELECTOR = [
       'a[href="#web-chat"]', 'a[href="/#web-chat"]',
+      'a[href^="/?inquiry="][href$="#web-chat"]', 'a[href^="/?inquiry="][href$="#quote"]',
       'a[href="#quote"]', 'a[href="/#quote"]',
       'a[href="#contact"]', 'a[href="/#contact"]'
     ].join(', ')
@@ -196,12 +203,13 @@
       if (event.target?.closest?.('a[href^="mailto:"]')) trackEvent('email_click')
       const waLink = event.target?.closest?.('a[href^="https://wa.me/"]')
       if (waLink && !waLink.__waTracked) {
-        trackEvent('whatsapp_click', { kind: 'contact', position: detectWhatsAppPosition(waLink) })
+        trackEvent('whatsapp_click', { kind: 'contact', position: detectWhatsAppPosition(waLink), inquiry: waLink.dataset?.inquiry })
       }
       const ctaLink = event.target?.closest?.(CTA_SELECTOR)
       if (ctaLink) {
         const target = detectCtaTarget(ctaLink)
-        if (target) trackEvent('cta_click', { target, position: detectCtaPosition(ctaLink) })
+        const inquiry = ctaLink.getAttribute('href')?.match(/^\/\?inquiry=([a-z]+)#/)?.[1]
+        if (target) trackEvent('cta_click', { target, position: detectCtaPosition(ctaLink), inquiry })
       }
     })
   }

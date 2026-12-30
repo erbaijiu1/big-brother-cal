@@ -24,6 +24,21 @@
   $('#current-year').textContent = new Date().getFullYear()
   if (!form) return
 
+  // A guide link can suggest a draft or a specific category, never submit it.
+  const inquiry = new URLSearchParams(window.location.search).get('inquiry')
+  const drafts = new Map([
+    ['food', '想查詢內地食品集運到香港。食品名稱、保存方式、重量及香港收貨地區：'],
+    ['homemade', '屋企人想寄家鄉特產到香港，可以幫我核實嗎？材料、做法、製作日期、保存方式及重量：'],
+    ['cooked', '想問熟食寄香港。食品成分、包裝、保存溫度、食用期限、重量及收貨地區：'],
+    ['cold', '想問冷鏈集運到香港。貨品、保存溫度、到倉日期、箱數、重量及收貨地區：'],
+    ['frozen', '想問急凍食品寄香港。食品名稱、來源、包裝、重量及收貨地區：'],
+    ['online', '想問網購食品集運。各店食品、保存方式、預計到倉日期及香港收貨地區：']
+  ])
+  const chatInput = $('#web-chat-input')
+  if (window.location.hash === '#web-chat' && drafts.has(inquiry) && chatInput && !chatInput.value) {
+    chatInput.value = drafts.get(inquiry)
+  }
+
   const elements = {
     apiStatus: $('#api-status'),
     category: $('#category'),
@@ -112,6 +127,19 @@
     })
     elements.category.disabled = false
     state.categoryReady = true
+    // Mixed or unidentified foods must keep the manual picker.
+    if (window.location.hash === '#quote' && !elements.category.value) {
+      const category = new Map([
+        ['meat', '冷冻生肉'],
+        ['ambient', '常温食品'],
+        ['chilled', '冷链熟食·烘焙·豆制品']
+      ]).get(inquiry)
+      const matches = category && payload.data.filter(item => item.main_category === category)
+      if (matches && matches.length === 1) {
+        elements.category.value = String(matches[0].category_id)
+        updateCategoryFields()
+      }
+    }
   }
 
   async function loadDistricts() {
@@ -140,7 +168,7 @@
     updateReadyState()
   }
 
-  elements.category.addEventListener('change', () => {
+  function updateCategoryFields() {
     const option = elements.category.selectedOptions[0]
     const byBox = option?.dataset.byBox === '1'
     if ($('#sales-speed').hidden === byBox) elements.quantity.value = byBox ? '' : '1'
@@ -151,7 +179,8 @@
     elements.categoryDescription.textContent = option?.dataset.description
       ? `常见示例：${option.dataset.description}`
       : '请选择最接近的货物分类'
-  })
+  }
+  elements.category.addEventListener('change', updateCategoryFields)
 
   elements.district.addEventListener('change', () => {
     const district = state.districts.find((item) => String(item.id) === elements.district.value)

@@ -162,3 +162,21 @@ test('analytics.js tracks footer WhatsApp with handoff present, skips __waTracke
   // Only whatsapp_click should be forwarded to Baidu; GA4-only funnel events must not pollute Baidu.
   assert.equal(env.window._hmt.length, 1)
 })
+
+test('food guide attribution uses only known inquiry sources across CTA, WhatsApp and quote events', () => {
+  const env = createEnv({ hostname: 'www.dagehk.com' })
+  const { window, document } = env
+  window.location.search = '?inquiry=chilled'
+  vm.runInNewContext(ga4Source, { window, document, console })
+  vm.runInNewContext(analyticsSource, { window, document, URLSearchParams, console })
+  const click = env.listeners.find(item => item.type === 'click').fn
+  const link = { getAttribute: () => '/?inquiry=homemade#web-chat' }
+  click({ target: { closest: selector => selector.includes('/?inquiry=') ? link : null } })
+  click({ target: { closest: selector => selector.includes('wa.me') ? { dataset: { inquiry: 'meat' } } : null } })
+  window.logisticsAnalytics.trackEvent('quote_submit', { result: 'success' })
+  window.logisticsAnalytics.trackEvent('chat_start', { inquiry: 'private-text' })
+  const params = Array.from(window.dataLayer.filter(row => row[0] === 'event'), row => row[2])
+  assert.deepEqual(params.map(item => item.inquiry_source), ['homemade', 'meat', 'chilled', undefined])
+  assert.equal(params[0].cta_target, 'web_chat')
+  assert.ok(!JSON.stringify(params).includes('private-text'))
+})

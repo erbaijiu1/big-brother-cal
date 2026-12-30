@@ -196,6 +196,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .service-card:hover .service-glyph { color: var(--accent); transform: rotate(8deg) scale(1.08); }
 .service-card h3 { margin: 82px 0 15px; font-size: 24px; }
 .service-card p { margin: 0; color: var(--muted); }
+.food-guide-link { display: inline-block; padding: 12px 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .service-card.featured p { color: rgba(255,255,255,.62); }
 .service-tag { position: absolute; top: 32px; right: 32px; padding: 5px 10px; color: var(--ink); background: var(--accent); border-radius: 999px; font-size: 10px; font-weight: 700; }
 

@@ -206,15 +206,15 @@ test('sams-club page separates raw seafood from Cap. 132AK and syncs FAQPage JSO
   assert.ok(faqLd.mainEntity[1].acceptedAnswer.text.includes('魚、蝦、蟹、貝類'))
 })
 
-test('faq page syncs 12 Q&As with FAQPage JSON-LD and follows confirmed facts', () => {
+test('faq page syncs 13 Q&As with FAQPage JSON-LD and follows confirmed facts', () => {
   const html = fs.readFileSync(path.join(LOGISTICS_DIR, 'faq/index.html'), 'utf8')
   const ldScripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
   const faqLd = ldScripts.map(m => JSON.parse(m[1])).find(data => data['@type'] === 'FAQPage')
   assert.ok(faqLd, 'FAQPage JSON-LD must exist')
 
   const visibleSummaries = [...html.matchAll(/<details class="seo-faq"[^>]*>\s*<summary>([\s\S]*?)<\/summary>/g)].map(m => m[1].trim())
-  assert.equal(faqLd.mainEntity.length, 12)
-  assert.equal(visibleSummaries.length, 12)
+  assert.equal(faqLd.mainEntity.length, 13)
+  assert.equal(visibleSummaries.length, 13)
   visibleSummaries.forEach((summary, idx) => {
     assert.equal(faqLd.mainEntity[idx].name, summary, `FAQ #${idx + 1} summary mismatch`)
   })
@@ -242,4 +242,22 @@ test('floating WhatsApp button stays fixed on mobile H5', () => {
   )
   assert.match(chatCss, /\.wa-floating\{[^}]*position:fixed/)
   assert.match(indexHtml, /<link rel="stylesheet" href="\/assets\/chat\.css\?v=1\.4\.8">/)
+})
+
+test('food guides keep visible FAQs and structured questions in order with matching new answers', () => {
+  const pages = ['food-transport-hong-kong', 'china-hong-kong-cold-chain', 'frozen-food-consolidation-hong-kong', 'faq']
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(LOGISTICS_DIR, page, 'index.html'), 'utf8')
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).filter(obj => obj['@type'] === 'FAQPage')
+    assert.equal(schemas.length, 1)
+    const questions = schemas[0].mainEntity
+    const visible = [...html.matchAll(/<summary>(.*?)<\/summary>\s*<div class="seo-faq-answer">([\s\S]*?)<\/div>/g)]
+    assert.deepEqual(questions.map(q => q.name), visible.map(m => m[1]), page)
+    for (const [i, [, title, body]] of visible.entries()) {
+      if (/家人寄自製|真空包裝嘅熟食|深圳凍肉寄香港|自己包嘅急凍|鄉下屋企人/.test(title)) {
+        assert.equal(questions[i].acceptedAnswer.text, body.replace(/<[^>]+>/g, '').trim(), title)
+      }
+    }
+  }
 })
