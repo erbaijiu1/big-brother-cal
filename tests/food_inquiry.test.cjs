@@ -66,3 +66,22 @@ test('chat drafts respect existing input and never assume a purchase for family 
     assert.doesNotMatch(message, /京東|淘寶/)
   }
 })
+
+test('weight enquiries prefill only the requested scenario, without public fee amounts', () => {
+  for (const [slug, weight, source] of [
+    ['cold-chain-freight-cost-hong-kong', 5, 'meat'],
+    ['cold-chain-freight-cost-hong-kong', 10, 'frozen'],
+    ['food-transport-hong-kong', 20, 'cooked'],
+    ['b2b-cold-chain-ltl-vs-ftl-hong-kong', 100, 'cold']
+  ]) {
+    const html = fs.readFileSync(path.join(root, 'logistics', slug, 'index.html'), 'utf8')
+    const links = [...html.matchAll(/<a [^>]*href="(https:\/\/wa\.me\/[^"]+)"[^>]*>/g)]
+    const matching = links.filter(([tag, url]) =>
+      tag.includes('data-inquiry="' + source + '"') &&
+      new URL(url).searchParams.get('text').includes('約 ' + weight + ' 公斤'))
+    assert.equal(matching.length, 1, slug + ' ' + weight)
+    const scene = html.match(/<section id="(?:shipment-examples|weekly-supply)">([\s\S]*?)<\/section>/)
+    assert.ok(scene, slug)
+    assert.doesNotMatch(scene[1] + new URL(matching[0][1]).searchParams.get('text'), /[$¥￥]|(?:HKD|CNY)\s*\d|\d\s*元/)
+  }
+})

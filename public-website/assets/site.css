@@ -196,6 +196,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .service-card:hover .service-glyph { color: var(--accent); transform: rotate(8deg) scale(1.08); }
 .service-card h3 { margin: 82px 0 15px; font-size: 24px; }
 .service-card p { margin: 0; color: var(--muted); }
+.shipment-scenes { margin-top: clamp(36px, 5vw, 72px); }
+.shipment-scenes h3 { margin: 0 0 18px; font-size: clamp(22px, 2.5vw, 32px); }
+.shipment-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.shipment-photos a { display: grid; align-content: start; color: var(--ink); text-decoration: none; }
+.shipment-photos img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.shipment-photos span { margin: 12px 0 2px; color: #52665c; font-size: 14px; }
+.shipment-photos a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 720px) {
+  .shipment-photos { grid-template-columns: 1fr; gap: 14px; }
+  .shipment-photos a { grid-template-columns: 32% 1fr; align-items: center; column-gap: 16px; }
+  .shipment-photos img { grid-row: span 2; }
+  .shipment-photos span { align-self: end; margin: 0; }
+  .shipment-photos strong { align-self: start; }
+}
 .food-guide-link { display: inline-block; padding: 12px 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .service-card.featured p { color: rgba(255,255,255,.62); }
 .service-tag { position: absolute; top: 32px; right: 32px; padding: 5px 10px; color: var(--ink); background: var(--accent); border-radius: 999px; font-size: 10px; font-weight: 700; }

@@ -245,7 +245,7 @@ test('floating WhatsApp button stays fixed on mobile H5', () => {
 })
 
 test('food guides keep visible FAQs and structured questions in order with matching new answers', () => {
-  const pages = ['food-transport-hong-kong', 'china-hong-kong-cold-chain', 'frozen-food-consolidation-hong-kong', 'faq']
+  const pages = ['food-transport-hong-kong', 'cold-chain-freight-cost-hong-kong', 'china-hong-kong-cold-chain', 'frozen-food-consolidation-hong-kong', 'faq']
   for (const page of pages) {
     const html = fs.readFileSync(path.join(LOGISTICS_DIR, page, 'index.html'), 'utf8')
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -255,7 +255,7 @@ test('food guides keep visible FAQs and structured questions in order with match
     const visible = [...html.matchAll(/<summary>(.*?)<\/summary>\s*<div class="seo-faq-answer">([\s\S]*?)<\/div>/g)]
     assert.deepEqual(questions.map(q => q.name), visible.map(m => m[1]), page)
     for (const [i, [, title, body]] of visible.entries()) {
-      if (/家人寄自製|真空包裝嘅熟食|深圳凍肉寄香港|自己包嘅急凍|鄉下屋企人/.test(title)) {
+      if (/家人寄自製|真空包裝嘅熟食|深圳凍肉寄香港|自己包嘅急凍|鄉下屋企人|^(5|10|20) 公斤/.test(title)) {
         assert.equal(questions[i].acceptedAnswer.text, body.replace(/<[^>]+>/g, '').trim(), title)
       }
     }
