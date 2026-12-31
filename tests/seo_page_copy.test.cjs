@@ -244,6 +244,22 @@ test('floating WhatsApp button stays fixed on mobile H5', () => {
   assert.match(indexHtml, /<link rel="stylesheet" href="\/assets\/chat\.css\?v=1\.4\.8">/)
 })
 
+test('llms.txt lists all sitemap URLs and accurate brand/compliance facts', () => {
+  const llms = fs.readFileSync(path.join(ROOT, 'public-website/llms.txt'), 'utf8')
+  const sitemap = fs.readFileSync(path.join(ROOT, 'public-website/sitemap.xml'), 'utf8')
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+  assert.equal(urls.length, 16)
+  for (const url of urls) {
+    assert.ok(llms.includes(url), `llms.txt must include sitemap URL ${url}`)
+  }
+  for (const required of ['大哥中港物流', 'https://www.dagehk.com/', 'AlipayHK', '不屬第 132AK 章']) {
+    assert.ok(llms.includes(required), `llms.txt must include "${required}"`)
+  }
+  for (const forbidden of ['FPS', '全部買到', 'yjhcai.cn']) {
+    assert.equal(llms.includes(forbidden), false, `llms.txt must not include "${forbidden}"`)
+  }
+})
+
 test('food guides keep visible FAQs and structured questions in order with matching new answers', () => {
   const pages = ['food-transport-hong-kong', 'cold-chain-freight-cost-hong-kong', 'china-hong-kong-cold-chain', 'frozen-food-consolidation-hong-kong', 'faq']
   for (const page of pages) {

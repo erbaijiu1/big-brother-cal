@@ -25,25 +25,41 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "深圳市大哥物流有限公司",
-    "alternateName": "大哥中港物流",
-    "url": "https://www.dagehk.com/",
-    "identifier": "91440300MA5HKM2W5Y",
-    "email": "1873749947@qq.com",
-    "telephone": "+8614739720184",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "平湖街道力昌社区平龙东路501、101",
-      "addressLocality": "龙岗区",
-      "addressRegion": "深圳市",
-      "addressCountry": "CN"
-    },
-    "description": "內地至香港物流報價、運輸路線諮詢及香港地區派送服務。",
-    "areaServed": "HK",
-    "sameAs": [
-      "https://www.facebook.com/dagehk",
-      "https://share.google/qxtleLLT5ExriWzxE"
+    "@graph": [
+      {
+        "@type": ["Organization", "LocalBusiness"],
+        "@id": "https://www.dagehk.com/#organization",
+        "name": "大哥中港物流",
+        "alternateName": "DageHK Logistics",
+        "legalName": "深圳市大哥物流有限公司",
+        "identifier": "91440300MA5HKM2W5Y",
+        "url": "https://www.dagehk.com/",
+        "email": "1873749947@qq.com",
+        "telephone": "+8614739720184",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "平湖街道力昌社区平龙东路501、101",
+          "addressLocality": "龙岗区",
+          "addressRegion": "深圳市",
+          "addressCountry": "CN"
+        },
+        "description": "內地至香港物流報價、食品冷鏈運輸及香港地區派送服務。",
+        "areaServed": [
+          { "@type": "AdministrativeArea", "name": "Hong Kong" },
+          { "@type": "City", "name": "Shenzhen" }
+        ],
+        "sameAs": [
+          "https://www.facebook.com/dagehk",
+          "https://share.google/qxtleLLT5ExriWzxE"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.dagehk.com/#website",
+        "url": "https://www.dagehk.com/",
+        "name": "大哥中港物流",
+        "publisher": { "@id": "https://www.dagehk.com/#organization" }
+      }
     ]
   }
   </script>
